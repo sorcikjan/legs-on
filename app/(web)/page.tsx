@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SiteImage } from "@/components/SiteImage";
 import Link from "next/link";
-import { FeaturedArticles, withSource } from "@/components/ArticleCard";
+import { ArticlesMagazine, withSource } from "@/components/ArticleCard";
 import { GuestNames, SectionLabel, StackedLines } from "@/components/bits";
 import { EpisodeList } from "@/components/EpisodeRow";
 import { PersonPlaceholder, PlayIcon } from "@/components/icons";
@@ -55,7 +55,10 @@ function Spotlight({ latest, interview }: { latest: Episode; interview?: Episode
         <div className="relative flex items-center justify-between gap-4">
           <span className="bg-bg px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[1.5px] text-ink md:px-3 md:py-1.5 md:text-[13px]">
             Nový díl · {shortDate(latest.date)}
-            <span className="md:hidden"> · {latest.series} {latest.label}</span>
+            <span className="md:hidden">
+              {" "}
+              · {latest.series} {latest.label}
+            </span>
           </span>
           <span className="display hidden text-[28px] leading-[1.16] md:inline">
             {latest.series} {latest.label}
@@ -66,11 +69,17 @@ function Spotlight({ latest, interview }: { latest: Episode; interview?: Episode
             <SplitTitle title={latest.title} />
           </h3>
           <div className="mt-3 flex items-center gap-4 md:mt-6">
-            <span className="hidden h-[60px] w-[60px] flex-none items-center justify-center rounded-full bg-accent text-ink md:flex" aria-hidden="true">
+            <span
+              className="hidden h-[60px] w-[60px] flex-none items-center justify-center rounded-full bg-accent text-ink md:flex"
+              aria-hidden="true"
+            >
               <PlayIcon size={22} />
             </span>
             <span className="text-[13px] font-medium uppercase tracking-[1px] md:text-[15px]">
-              <span className="md:hidden" aria-hidden="true">▶ </span>Přehrát · {latest.minutes} min
+              <span className="md:hidden" aria-hidden="true">
+                ▶{" "}
+              </span>
+              Přehrát · {latest.minutes} min
             </span>
           </div>
         </div>
@@ -118,10 +127,10 @@ export default async function HomePage() {
   const interview = episodes.find((e) => e.series === "Rozhovor" && e.slug !== latest.slug);
   const rest = episodes.filter((e) => e !== latest && e !== interview).slice(0, 6);
 
-  // Tři výrazné články: nejdřív vybrané v administraci (pořadí „Na homepage“), doplní je nejnovější.
+  // Šest článků: nejdřív vybrané v administraci (pořadí „Na homepage“), doplní je nejnovější.
   const all = withSource(articles, guests, episodes);
   const picked = all.filter((a) => a.featured > 0).sort((a, b) => a.featured - b.featured);
-  const [leadArticle, ...sideArticles] = [...picked, ...all.filter((a) => !picked.includes(a))].slice(0, 3);
+  const homeArticles = [...picked, ...all.filter((a) => !picked.includes(a))].slice(0, 6);
 
   const listen: { brand: Brand; label: string; short: string; href: string }[] = [
     { brand: "spotify", label: "Spotify", short: "Spotify", href: PLATFORMS.spotify },
@@ -141,8 +150,7 @@ export default async function HomePage() {
               <StackedLines lines={["Šlapej", "těma", "nohama."]} />
             </h1>
             <p className="m-0 max-w-[520px] md:text-xl">
-              Cyklistický podcast Petra a Honzy. Rozhovory s lidmi, kteří cyklistikou žijí, a každý týden Espresso z
-              pelotonu.
+              Cyklistický podcast Petra a Honzy. Rozhovory s lidmi, kteří cyklistikou žijí, a každý týden Espresso z pelotonu.
             </p>
           </div>
           <div className="on-dark flex min-w-0 flex-[1_1_360px] flex-col justify-end bg-ink px-4 pb-6 pt-5 text-bg md:p-10">
@@ -158,11 +166,16 @@ export default async function HomePage() {
                   className="display group flex items-center justify-center gap-3 border border-dark-line px-2 py-3.5 text-[19px] leading-[1.16] md:justify-between text-bg no-underline md:border-0 md:border-t md:px-0 md:text-[26px] xl:text-[30px]"
                 >
                   <span className="flex items-center gap-2 md:gap-4">
-                    <BrandIcon brand={p.brand} className="size-[18px] shrink-0 text-on-dark-muted transition-colors group-hover:text-accent md:size-7" />
+                    <BrandIcon
+                      brand={p.brand}
+                      className="size-[18px] shrink-0 text-on-dark-muted transition-colors group-hover:text-accent md:size-7"
+                    />
                     <span className="md:hidden">{p.short}</span>
                     <span className="hidden whitespace-nowrap md:inline">{p.label}</span>
                   </span>
-                  <span aria-hidden="true" className="hidden md:inline">→</span>
+                  <span aria-hidden="true" className="hidden md:inline">
+                    →
+                  </span>
                 </a>
               ))}
             </div>
@@ -228,8 +241,7 @@ export default async function HomePage() {
               <StackedLines lines={["Ciao, jsme", "Petr a Honza."]} />
             </h2>
             <p className="m-0 mt-4 max-w-[460px] md:mt-6 md:text-lg">
-              Baví nás cyklistika natolik, že o ní od roku {STATS.since} točíme podcast. Přes 150 dílů a pořád nás to
-              nepustilo.
+              Baví nás cyklistika natolik, že o ní od roku {STATS.since} točíme podcast. Přes 150 dílů a pořád nás to nepustilo.
             </p>
             <Link href="/o-nas" className="btn btn-dark mt-4 md:mt-7">
               Náš příběh →
@@ -245,14 +257,14 @@ export default async function HomePage() {
             <div>
               <h2 className="display m-0 text-[44px] leading-[1.16] md:text-[72px]">Články</h2>
               <p className="m-0 mt-1.5 max-w-[520px] text-[15px] text-muted md:mt-2.5 md:text-[17px]">
-                Z každého dílu vzniká článek. Přečti si to podstatné, a když tě to chytne, pusť si celý díl.
+                Rozbory, příběhy a zákulisí cyklistiky.
               </p>
             </div>
             <Link href="/clanky" className="hidden py-2 text-[15px] font-medium md:inline-block">
               Všechny články →
             </Link>
           </div>
-          {leadArticle && <FeaturedArticles main={leadArticle} side={sideArticles} />}
+          <ArticlesMagazine articles={homeArticles} />
           <div className="mt-10 text-center md:mt-16">
             <Link href="/clanky" className="pill px-7 py-3.5 text-[15px] font-medium">
               Všechny články

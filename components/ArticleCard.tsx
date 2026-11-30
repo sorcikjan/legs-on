@@ -46,7 +46,9 @@ export function TopicTag({ topic, className = "", dark = false }: { topic: Topic
   // Obrysové štítky by na tmavém pozadí (fotka, tmavá sekce) zmizely.
   const style = dark && TOPIC_STYLE[topic].startsWith("border") ? "border border-bg text-bg" : TOPIC_STYLE[topic];
   return (
-    <span className={`inline-block px-2 py-[3px] text-[11px] font-semibold uppercase leading-none tracking-[1px] ${style} ${className}`}>
+    <span
+      className={`inline-block px-2 py-[3px] text-[11px] font-semibold uppercase leading-none tracking-[1px] ${style} ${className}`}
+    >
       {topic}
     </span>
   );
@@ -66,7 +68,9 @@ export function Cover({ article, sizes, className }: { article: ArticleWithSourc
           className={`transition-transform duration-500 ease-out group-hover:scale-[1.03] ${c.artwork ? "object-contain p-[6%]" : "object-cover object-[center_25%]"}`}
         />
       ) : (
-        <span className="display absolute inset-0 flex items-center justify-center text-[clamp(28px,5vw,56px)] text-dark-line">LEGS:ON</span>
+        <span className="display absolute inset-0 flex items-center justify-center text-[clamp(28px,5vw,56px)] text-dark-line">
+          LEGS:ON
+        </span>
       )}
     </div>
   );
@@ -86,12 +90,20 @@ export function ArticleCard({
 }) {
   return (
     <Link href={`/clanky/${article.slug}`} className="group flex flex-col gap-3 no-underline">
-      <Cover article={article} sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="aspect-[3/2] w-full" />
+      <Cover
+        article={article}
+        sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+        className="aspect-[3/2] w-full"
+      />
       <p className="m-0 mt-1 flex flex-wrap items-center gap-2.5 text-[13px] text-muted">
         <TopicTag topic={article.topic} />
         {showTime && <span>{article.minutes} min čtení</span>}
       </p>
-      <h3 className={`display m-0 leading-[1.16] group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4 ${titleSize}`}>{article.title}</h3>
+      <h3
+        className={`display m-0 leading-[1.16] group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4 ${titleSize}`}
+      >
+        {article.title}
+      </h3>
       {showSource && <p className="m-0 text-sm text-muted">{article.source}</p>}
     </Link>
   );
@@ -124,7 +136,11 @@ export function FeaturedArticles({
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)] lg:gap-12">
       <Link href={`/clanky/${main.slug}`} className="group flex min-w-0 flex-col gap-4 no-underline">
-        <Cover article={main} sizes="(min-width: 1320px) 780px, (min-width: 1024px) 60vw, 100vw" className="aspect-[3/2] w-full lg:aspect-[16/10]" />
+        <Cover
+          article={main}
+          sizes="(min-width: 1320px) 780px, (min-width: 1024px) 60vw, 100vw"
+          className="aspect-[3/2] w-full lg:aspect-[16/10]"
+        />
         <p className="m-0 mt-1 flex flex-wrap items-center gap-2.5 text-[13px] text-muted">
           <TopicTag topic={main.topic} />
           <span>{main.minutes} min čtení</span>
@@ -142,6 +158,86 @@ export function FeaturedArticles({
         </div>
       )}
     </div>
+  );
+}
+
+/** Dlaždice s titulkem přes fotku. Titulky článků Poppins tučně, Anton zůstává dílům (ROZHODNUTI.md 2026-11-30). */
+function OverlayTile({ article, big = false }: { article: ArticleWithSource; big?: boolean }) {
+  return (
+    <Link
+      href={`/clanky/${article.slug}`}
+      className={`group on-dark relative block overflow-hidden bg-ink text-bg no-underline ${big ? "min-h-[360px] md:min-h-[520px]" : "min-h-[240px]"}`}
+    >
+      <div className="absolute inset-0">
+        <Cover
+          article={article}
+          sizes={big ? "(min-width: 1024px) 780px, 100vw" : "(min-width: 1024px) 460px, 100vw"}
+          className="h-full w-full"
+        />
+      </div>
+      <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-transparent" />
+      <div className={`absolute inset-x-0 bottom-0 flex flex-col gap-2.5 ${big ? "p-6 md:p-8" : "p-5 md:p-6"}`}>
+        <p className="m-0 flex items-center gap-2.5 text-[13px] text-on-dark-muted">
+          <TopicTag topic={article.topic} dark /> {article.minutes} min čtení
+        </p>
+        <h3
+          className={`m-0 font-semibold leading-[1.2] tracking-[-0.3px] group-hover:underline group-hover:underline-offset-4 ${
+            big ? "text-[24px] md:text-[34px]" : "text-[19px] md:text-[21px]"
+          }`}
+        >
+          {article.title}
+        </h3>
+      </div>
+    </Link>
+  );
+}
+
+/**
+ * Homepage: 1 velký + 2 menší články s titulkem přes fotku, pod tím až 3 řádky s náhledem a perexem
+ * (vzor welovecycling.com/cs, vybral Jan 2026-11-30).
+ */
+export function ArticlesMagazine({ articles }: { articles: ArticleWithSource[] }) {
+  const [lead, s1, s2, ...rest] = articles;
+  if (!lead) return null;
+  return (
+    <>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-5">
+        <OverlayTile article={lead} big />
+        <div className="grid gap-4 lg:gap-5">
+          {[s1, s2].filter(Boolean).map((a) => (
+            <OverlayTile key={a.slug} article={a} />
+          ))}
+        </div>
+      </div>
+      {rest.length > 0 && (
+        <>
+          <p className="eyebrow m-0 mt-12 text-muted md:mt-16">Nedávné články</p>
+          <ul className="m-0 mt-2 flex max-w-[920px] list-none flex-col p-0">
+            {rest.slice(0, 3).map((a) => (
+              <li key={a.slug} className="border-b border-line">
+                <Link href={`/clanky/${a.slug}`} className="group flex gap-4 py-6 no-underline md:gap-7">
+                  <Cover
+                    article={a}
+                    sizes="(min-width: 768px) 280px, 120px"
+                    className="aspect-[3/2] w-[120px] flex-none self-start md:w-[280px]"
+                  />
+                  <div className="flex min-w-0 flex-col gap-2">
+                    <h3 className="m-0 text-[18px] font-semibold leading-[1.25] tracking-[-0.2px] group-hover:underline group-hover:underline-offset-4 md:text-[23px]">
+                      {a.title}
+                    </h3>
+                    <p className="m-0 flex flex-wrap items-center gap-2.5 text-[13px] text-muted">
+                      <TopicTag topic={a.topic} />
+                      <span>{a.minutes} min čtení</span>
+                    </p>
+                    <p className="m-0 hidden text-[15px] leading-[1.6] text-body md:line-clamp-3 md:block">{a.perex}</p>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </>
   );
 }
 
