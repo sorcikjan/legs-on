@@ -9,7 +9,7 @@ export default function NotFound() {
       <main className="flex-1">
         <section className="wrap py-20 md:py-32">
           <p className="eyebrow m-0 mb-4">Chyba 404</p>
-          <h1 className="display m-0 text-[64px] leading-[0.9] md:text-[120px]">
+          <h1 className="display m-0 text-[64px] leading-[1.16] md:text-[120px]">
             Tady jsme
             <br />
             sjeli z trasy.

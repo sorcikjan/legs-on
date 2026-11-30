@@ -24,7 +24,7 @@ function Paywall({ episode }: { episode: Episode }) {
   return (
     <div className="on-dark flex flex-col gap-5 bg-ink p-7 text-bg md:p-10">
       <p className="eyebrow m-0 text-[13px] tracking-[2px] text-accent">Celý díl s předplatným</p>
-      <p className="display m-0 text-[40px] leading-[0.95] md:text-[56px]">
+      <p className="display m-0 text-[40px] leading-[1.16] md:text-[56px]">
         {episode.series === "Espresso" ? "Dopij celé Espresso." : "Doposlouchej celý rozhovor."}
       </p>
       <p className="m-0 max-w-[560px] text-on-dark-muted md:text-lg">{SUBSCRIPTION_PITCH}</p>
@@ -111,9 +111,9 @@ export default async function EpisodePage({ params }: PageProps<"/dily/[slug]">)
             <div>
               {isInterview && episode.guest ? (
                 <>
-                  <p className="display m-0 text-[28px] leading-none md:text-[40px]">Rozhovor s</p>
+                  <p className="display m-0 text-[28px] leading-[1.16] md:text-[40px]">Rozhovor s</p>
                   <p
-                    className={`display m-0 text-[72px] leading-[0.9] ${
+                    className={`display m-0 text-[72px] leading-[1.16] ${
                       firstName.length > 5 ? "md:text-[clamp(56px,5.2vw,78px)]" : "md:text-[clamp(72px,7.5vw,112px)]"
                     }`}
                   >
@@ -121,7 +121,7 @@ export default async function EpisodePage({ params }: PageProps<"/dily/[slug]">)
                   </p>
                 </>
               ) : (
-                <p className="display m-0 text-[64px] leading-[0.9] md:text-[clamp(64px,6vw,96px)]">
+                <p className="display m-0 text-[64px] leading-[1.16] md:text-[clamp(64px,6vw,96px)]">
                   {episode.series === "Příběhy" ? "Příběhy pelotonu" : episode.series}
                 </p>
               )}
@@ -157,7 +157,7 @@ export default async function EpisodePage({ params }: PageProps<"/dily/[slug]">)
             <div>
               {isInterview && lastName ? (
                 <>
-                  <h1 className="display m-0 text-[72px] leading-[0.9] md:text-[clamp(80px,9vw,136px)]">
+                  <h1 className="display m-0 text-[72px] leading-[1.16] md:text-[clamp(80px,9vw,136px)]">
                     <span aria-hidden="true">{lastName}.</span>
                     <span className="sr-only">
                       {episode.guest}: {episode.title}
@@ -166,7 +166,7 @@ export default async function EpisodePage({ params }: PageProps<"/dily/[slug]">)
                   {episode.title !== episode.guest && <p className="m-0 mt-3 text-lg md:text-[22px]">{episode.title}</p>}
                 </>
               ) : (
-                <h1 className="display m-0 text-[40px] leading-[0.98] md:text-[clamp(40px,4.5vw,64px)]">{episode.title}</h1>
+                <h1 className="display m-0 text-[40px] leading-[1.16] md:text-[clamp(40px,4.5vw,64px)]">{episode.title}</h1>
               )}
             </div>
             <EpisodePlayer episode={playable(episode)} />
@@ -191,13 +191,13 @@ export default async function EpisodePage({ params }: PageProps<"/dily/[slug]">)
       <section className="wrap flex flex-wrap gap-16 py-14 md:py-[88px]">
         <div className="flex min-w-0 flex-[999_1_640px] flex-col gap-14 md:gap-16">
           <div>
-            <h2 className="display m-0 mb-4 text-[40px] leading-none md:text-5xl">O dílu</h2>
+            <h2 className="display m-0 mb-4 text-[40px] leading-[1.16] md:text-5xl">O dílu</h2>
             <p className="m-0 max-w-[720px] md:text-[19px]">{episode.description}</p>
           </div>
 
           {episode.summary.length > 0 && (
             <div>
-              <h2 className="display m-0 mb-5 text-[40px] leading-none md:text-5xl">V tomto díle probíráme</h2>
+              <h2 className="display m-0 mb-5 text-[40px] leading-[1.16] md:text-5xl">V tomto díle probíráme</h2>
               <ul className="m-0 flex max-w-[720px] list-none flex-col gap-3 p-0 md:text-[19px]">
                 {episode.summary.map((point) => (
                   <li key={point} className="flex gap-3.5">
@@ -211,7 +211,7 @@ export default async function EpisodePage({ params }: PageProps<"/dily/[slug]">)
 
           {episode.chapters.length > 0 && (
             <div>
-              <h2 className="display m-0 mb-4 text-[40px] leading-none md:text-5xl">Kapitoly</h2>
+              <h2 className="display m-0 mb-4 text-[40px] leading-[1.16] md:text-5xl">Kapitoly</h2>
               <Chapters episode={playable(episode)} chapters={episode.chapters} />
             </div>
           )}
@@ -227,7 +227,7 @@ export default async function EpisodePage({ params }: PageProps<"/dily/[slug]">)
               )}
               <div>
                 <p className="eyebrow m-0 text-xs text-muted">Host</p>
-                <p className="display m-0 mt-1 text-[28px] leading-none">{guest.name}</p>
+                <p className="display m-0 mt-1 text-[28px] leading-[1.16]">{guest.name}</p>
                 <p className="m-0 mt-1.5 text-sm">Profil a všechny díly →</p>
               </div>
             </Link>
@@ -242,7 +242,7 @@ export default async function EpisodePage({ params }: PageProps<"/dily/[slug]">)
       <section className="bg-bg-light">
         <div className="wrap py-14 md:py-[88px]">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-            <h2 className="display m-0 text-[40px] leading-[0.95] md:text-[56px]">Další díly</h2>
+            <h2 className="display m-0 text-[40px] leading-[1.16] md:text-[56px]">Další díly</h2>
             <Link href="/dily" className="eyebrow py-2 text-[15px]">
               Všechny díly →
             </Link>

@@ -36,7 +36,7 @@ export function Header() {
       <div className="wrap flex items-center justify-between gap-3 py-4 md:flex-wrap md:gap-x-10 md:gap-y-4 md:py-7">
         <Link
           href="/"
-          className="display text-[32px] leading-none tracking-[0.5px] no-underline normal-case md:text-[44px]"
+          className="display text-[32px] leading-[1.16] tracking-[0.5px] no-underline normal-case md:text-[44px]"
         >
           LEGS:ON
         </Link>

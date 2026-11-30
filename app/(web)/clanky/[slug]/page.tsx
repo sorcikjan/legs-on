@@ -50,7 +50,7 @@ function ArticlePlayer({ episode }: { episode: Episode }) {
         <p className="eyebrow m-0 text-xs text-on-dark-subtle">
           Poslechni si celý {episode.series === "Rozhovor" ? "rozhovor" : "díl"} · {episode.minutes} min
         </p>
-        <p className="display m-0 mt-1 text-2xl leading-[1.1]">
+        <p className="display m-0 mt-1 text-2xl leading-[1.16]">
           {episode.label} {episode.title}
         </p>
       </div>
@@ -61,7 +61,7 @@ function ArticlePlayer({ episode }: { episode: Episode }) {
 function SubscribeBox() {
   return (
     <div className="my-12 flex flex-col gap-3.5 bg-bg p-6 md:p-8">
-      <p className="display m-0 text-[30px] leading-none md:text-4xl">Tenhle článek vznikl díky předplatitelům</p>
+      <p className="display m-0 text-[30px] leading-[1.16] md:text-4xl">Tenhle článek vznikl díky předplatitelům</p>
       <p className="m-0 text-base leading-[1.6]">
         LEGS:ON točíme ze své vášně, ale bez podpory posluchačů by nevznikaly další rozhovory ani články.
       </p>
@@ -82,7 +82,7 @@ function Body({ blocks, episode }: { blocks: Block[]; episode?: Episode }) {
           case "quote":
             return (
               <blockquote key={i} className="mx-0 my-12">
-                <p className="display m-0 text-[32px] leading-[1.1] md:text-[40px]">{b.text}</p>
+                <p className="display m-0 text-[32px] leading-[1.16] md:text-[40px]">{b.text}</p>
                 {b.author && <p className="m-0 mt-3 text-[15px] text-muted">{b.author}</p>}
               </blockquote>
             );

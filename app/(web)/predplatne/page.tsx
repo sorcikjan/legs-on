@@ -4,7 +4,7 @@ import { CheckIcon } from "@/components/icons";
 import { Faq } from "@/components/Interactive";
 import { HeroheroLink } from "@/components/TrackedLink";
 import { getEpisodes } from "@/lib/episodes";
-import { FREE_PREVIEW_MIN, heroheroUrl, PRICE, STATS } from "@/lib/site";
+import { FREE_PREVIEW_MIN, heroheroUrl, PRICE, STATS, SUBSCRIBERS } from "@/lib/site";
 
 /** Záchranná síť, kdyby revalidace po nasazení nebo po úpravě selhala (docs/tech/SPIKE-CLOUDFLARE.md). */
 export const revalidate = 900;
@@ -45,7 +45,7 @@ export default async function SubscribePage() {
     { value: String(episodes.length), label: `dílů od roku ${STATS.since}` },
     { value: String(interviews), label: "velkých rozhovorů" },
     { value: "1× týdně", label: "nové Espresso" },
-    { value: "[XX]", label: "předplatitelů už šlape s námi" },
+    { value: String(SUBSCRIBERS), label: "předplatitelů už šlape s námi" },
   ];
 
   return (
@@ -54,7 +54,7 @@ export default async function SubscribePage() {
         <section className="wrap flex flex-wrap items-end gap-14 pb-16 pt-10 md:pb-28 md:pt-[72px]">
           <div className="min-w-0 flex-[999_1_640px]">
             <p className="eyebrow m-0 mb-8 tracking-[2px] text-accent md:mb-10 md:text-[15px]">Předplatné LEGS:ON</p>
-            <h1 className="display m-0 text-[80px] leading-[0.86] md:text-[clamp(88px,12vw,180px)]">
+            <h1 className="display m-0 text-[80px] leading-[1.16] md:text-[clamp(88px,12vw,180px)]">
               Šlapej
               <br />
               s námi.
@@ -65,7 +65,7 @@ export default async function SubscribePage() {
           </div>
           <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-4 bg-bg p-7 text-ink md:p-9">
             <p className="m-0 text-sm font-semibold uppercase tracking-[1.5px]">Měsíční předplatné</p>
-            <p className="display m-0 text-[56px] normal-case leading-none md:text-[72px]">
+            <p className="display m-0 text-[56px] normal-case leading-[1.16] md:text-[72px]">
               {PRICE}
               <span className="font-sans text-lg text-muted"> / měsíc</span>
             </p>
@@ -86,12 +86,12 @@ export default async function SubscribePage() {
       </div>
 
       <section className="wrap py-16 md:py-28">
-        <h2 className="display m-0 mb-10 text-5xl leading-[0.9] md:mb-12 md:text-[80px]">Co dostaneš</h2>
+        <h2 className="display m-0 mb-10 text-5xl leading-[1.16] md:mb-12 md:text-[80px]">Co dostaneš</h2>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-6">
           {BENEFITS.map((b, i) => (
             <div key={b.title} className="flex min-h-[260px] flex-col gap-3.5 bg-bg-light p-8 md:p-9">
               {/* Tmavší karamel kvůli kontrastu číslice na světlém pozadí */}
-              <p className="display m-0 text-[56px] leading-none text-[#9A6236]">0{i + 1}</p>
+              <p className="display m-0 text-[56px] leading-[1.16] text-[#9A6236]">0{i + 1}</p>
               <h3 className="m-0 text-2xl font-medium leading-[1.25]">{b.title}</h3>
               <p className="m-0 text-muted">{b.text}</p>
             </div>
@@ -103,7 +103,7 @@ export default async function SubscribePage() {
         <div className="wrap grid grid-cols-2 gap-8 py-16 md:grid-cols-[repeat(auto-fit,minmax(220px,1fr))] md:py-24">
           {stats.map((s) => (
             <div key={s.label}>
-              <p className="display m-0 text-[48px] leading-none md:text-[80px]">{s.value}</p>
+              <p className="display m-0 text-[48px] leading-[1.16] md:text-[80px]">{s.value}</p>
               <p className="eyebrow m-0 mt-1 text-sm">{s.label}</p>
             </div>
           ))}
@@ -111,7 +111,7 @@ export default async function SubscribePage() {
       </section>
 
       <section className="wrap py-16 md:py-28">
-        <h2 className="display m-0 mb-10 text-5xl leading-[0.9] md:mb-12 md:text-[80px]">Jak to funguje</h2>
+        <h2 className="display m-0 mb-10 text-5xl leading-[1.16] md:mb-12 md:text-[80px]">Jak to funguje</h2>
         <ol className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-10 p-0">
           {[
             ["Klikni na Předplatit", "Přesměrujeme tě na naši stránku na Herohero."],
@@ -119,7 +119,7 @@ export default async function SubscribePage() {
             ["Poslouchej", "Obsah pro předplatitele najdeš na webu nebo v aplikaci Herohero."],
           ].map(([title, text], i) => (
             <li key={title} className="border-t-[1.5px] border-ink pt-6">
-              <p className="display m-0 text-[40px] leading-none">{i + 1}</p>
+              <p className="display m-0 text-[40px] leading-[1.16]">{i + 1}</p>
               <p className="m-0 mt-3 text-xl font-medium">{title}</p>
               <p className="m-0 mt-1.5 text-muted">{text}</p>
             </li>
@@ -129,7 +129,7 @@ export default async function SubscribePage() {
 
       <section className="bg-bg-light">
         <div className="mx-auto max-w-[920px] px-4 py-16 md:px-8 md:py-28">
-          <h2 className="display m-0 mb-8 text-[44px] leading-[0.95] md:text-[64px]">Časté otázky</h2>
+          <h2 className="display m-0 mb-8 text-[44px] leading-[1.16] md:text-[64px]">Časté otázky</h2>
           <Faq items={FAQ} />
         </div>
       </section>
@@ -137,7 +137,7 @@ export default async function SubscribePage() {
       <section className="on-dark bg-ink text-bg">
         <div className="wrap flex flex-wrap items-end justify-between gap-10 py-16 md:py-28">
           <div className="min-w-0 flex-[1_1_560px]">
-            <h2 className="display m-0 text-[56px] leading-[0.9] md:text-[clamp(56px,8vw,120px)]">
+            <h2 className="display m-0 text-[56px] leading-[1.16] md:text-[clamp(56px,8vw,120px)]">
               Tak šlapej
               <br />
               těma nohama.

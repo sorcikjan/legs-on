@@ -89,7 +89,7 @@ export function ArticleCard({
         <TopicTag topic={article.topic} />
         {showTime && <span>{article.minutes} min čtení</span>}
       </p>
-      <h3 className={`display m-0 leading-[1.14] group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4 ${titleSize}`}>{article.title}</h3>
+      <h3 className={`display m-0 leading-[1.16] group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4 ${titleSize}`}>{article.title}</h3>
       {showSource && <p className="m-0 text-sm text-muted">{article.source}</p>}
     </Link>
   );
@@ -127,7 +127,7 @@ export function FeaturedArticles({
           <TopicTag topic={main.topic} />
           <span>{main.minutes} min čtení</span>
         </p>
-        <H className="display m-0 text-[34px] leading-[1.12] group-hover:underline group-hover:decoration-[3px] group-hover:underline-offset-[6px] md:text-[52px]">
+        <H className="display m-0 text-[34px] leading-[1.16] group-hover:underline group-hover:decoration-[3px] group-hover:underline-offset-[6px] md:text-[52px]">
           {main.title}
         </H>
         <p className="m-0 max-w-[640px] text-body md:text-[17px]">{main.perex}</p>

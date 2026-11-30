@@ -19,7 +19,7 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
 export function PageTitle({ children, actions }: { children: ReactNode; actions?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <h1 className="m-0 font-display text-[40px] uppercase leading-none md:text-[52px]">{children}</h1>
+      <h1 className="m-0 font-display text-[40px] uppercase leading-[1.16] md:text-[52px]">{children}</h1>
       {actions}
     </div>
   );

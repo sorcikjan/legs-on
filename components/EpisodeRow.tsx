@@ -39,7 +39,7 @@ export function EpisodeRow({
         </div>
         <Link
           href={`/dily/${episode.slug}`}
-          className={`display mt-1.5 block min-w-0 leading-[1.1] no-underline hover:underline md:mt-0 md:flex-[999_1_420px] ${
+          className={`display mt-1.5 block min-w-0 leading-[1.16] no-underline hover:underline md:mt-0 md:flex-[999_1_420px] ${
             size === "md" ? "text-[22px] md:text-[28px]" : "text-[22px] md:text-[26px]"
           }`}
         >

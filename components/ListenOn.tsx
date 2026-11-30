@@ -10,7 +10,7 @@ export function ListenOn() {
   ];
   return (
     <section className="wrap flex flex-wrap items-center justify-between gap-6 py-12 md:py-[72px]">
-      <p className="display m-0 text-[32px] leading-none md:text-[40px]">Poslouchej, kde jsi zvyklý</p>
+      <p className="display m-0 text-[32px] leading-[1.16] md:text-[40px]">Poslouchej, kde jsi zvyklý</p>
       <div className="flex flex-wrap gap-3">
         {links.map((l) => (
           <a key={l.label} href={l.href} className="btn btn-outline gap-2.5 px-5 py-3 text-[15px] font-medium normal-case tracking-normal">

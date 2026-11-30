@@ -5,7 +5,7 @@ Po zodpovězení přesunout odpověď do `ROZHODNUTI.md` a otázku smazat.
 ## Obsah a pravidla
 - [ ] **Forendors:** popis rozhovorů #27 a #28 (Schlegel) odkazuje i na Forendors. Používáte ho ještě?
 - [ ] **Číslování:** rozhovor #28 je dvakrát (Michal Schlegel 10/2025, Tomáš Fabián 11/2025). Přečíslovat jeden, nebo nechat?
-- [ ] **Předplatné:** podmínky zrušení, počet předplatitelů, umí Herohero dárkové předplatné? (Cena 5 €, obsah a ukázka 30 minut jsou rozhodnuté 2026-11-30.)
+- [ ] **Předplatné:** podmínky zrušení, umí Herohero dárkové předplatné? **Ověřit počet předplatitelů:** web uvádí 100 (`SUBSCRIBERS` v `lib/site.ts`, údaj od Jana, 11/2026). (Cena 5 €, obsah a ukázka 30 minut jsou rozhodnuté 2026-11-30.)
 - [ ] **Plné audio pro shrnutí dílů:** má Herohero soukromý RSS feed s celými díly? Pokud ne, budete nahrávat plné MP3 do administrace?
 - [ ] **O nás:** fotky Petra a Honzy, bio, na čem jezdí, příběh vzniku.
 - [ ] **Hosté:** role a bio (u starších rozhovorů mohou být role z popisu dílu zastaralé), fotky.

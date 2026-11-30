@@ -16,7 +16,7 @@ export async function ArticlesIndex({ topic }: { topic?: Topic }) {
   return (
     <div className="bg-bg-light">
       <div className="wrap pb-20 pt-10 md:pb-[120px] md:pt-20">
-        <h1 className="display m-0 text-[56px] leading-none md:text-[96px]">
+        <h1 className="display m-0 text-[56px] leading-[1.16] md:text-[96px]">
           {topic ? `Články: ${topic}` : "Články"}
         </h1>
         <p className="m-0 mt-3.5 max-w-[620px] text-muted md:text-[19px]">

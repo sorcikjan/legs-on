@@ -16,7 +16,7 @@ export function GuestSearch({ items, cards }: { items: { slug: string; search: s
     <>
       <section className="wrap flex flex-wrap items-end justify-between gap-x-16 gap-y-6 pb-10 pt-8 md:pb-16 md:pt-14">
         <div className="min-w-0 flex-[999_1_560px]">
-          <h1 className="display m-0 text-[64px] leading-[0.9] md:text-[clamp(72px,9vw,128px)]">Hosté</h1>
+          <h1 className="display m-0 text-[64px] leading-[1.16] md:text-[clamp(72px,9vw,128px)]">Hosté</h1>
           <p className="m-0 mt-5 max-w-[560px] md:text-[19px]">
             Olympionici, šéfové týmů, vítězové etapáků i lidi, které cyklistika prostě chytla. U každého najdeš všechny díly a články.
           </p>

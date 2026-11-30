@@ -12,7 +12,8 @@ import { getEpisodes, type Episode } from "@/lib/episodes";
 import { shortDate } from "@/lib/format";
 import { podcastSeriesLd } from "@/lib/jsonld";
 import { BrandIcon, type Brand } from "@/components/BrandIcon";
-import { PLATFORMS, PRICE, STATS, SUBSCRIPTION_PITCH } from "@/lib/site";
+import { CheckIcon } from "@/components/icons";
+import { FREE_PREVIEW_MIN, PLATFORMS, PRICE, STATS, SUBSCRIBERS, SUBSCRIPTION_PITCH } from "@/lib/site";
 
 /** Záchranná síť, kdyby revalidace po nasazení nebo po úpravě selhala (docs/tech/SPIKE-CLOUDFLARE.md). */
 export const revalidate = 900;
@@ -57,12 +58,12 @@ function Spotlight({ latest, interview }: { latest: Episode; interview?: Episode
             Nový díl · {shortDate(latest.date)}
             <span className="md:hidden"> · {latest.series} {latest.label}</span>
           </span>
-          <span className="display hidden text-[28px] leading-none md:inline">
+          <span className="display hidden text-[28px] leading-[1.16] md:inline">
             {latest.series} {latest.label}
           </span>
         </div>
         <div className="relative mt-3 md:mt-0">
-          <h3 className="display m-0 max-w-[760px] text-[32px] leading-none md:text-[clamp(40px,4.5vw,64px)] md:leading-[0.98]">
+          <h3 className="display m-0 max-w-[760px] text-[32px] leading-[1.16] md:text-[clamp(40px,4.5vw,64px)] md:leading-[1.16]">
             <SplitTitle title={latest.title} />
           </h3>
           <div className="mt-3 flex items-center gap-4 md:mt-6">
@@ -99,7 +100,7 @@ function Spotlight({ latest, interview }: { latest: Episode; interview?: Episode
               </span>
               <span className="hidden md:inline">{shortDate(interview.date)}</span>
             </div>
-            <h3 className="display m-0 text-[22px] leading-[1.05] md:text-[34px] md:leading-[1.02]">{interview.title}</h3>
+            <h3 className="display m-0 text-[22px] leading-[1.16] md:text-[34px] md:leading-[1.16]">{interview.title}</h3>
             <p className="m-0 mt-auto hidden text-[15px] font-medium md:block">
               {interview.guest} · {interview.minutes} min
             </p>
@@ -137,7 +138,7 @@ export default async function HomePage() {
       <section className="md:wrap md:pt-2">
         <div className="flex flex-wrap">
           <div className="flex min-w-0 flex-[999_1_640px] flex-col justify-end gap-8 bg-accent px-4 pb-8 pt-10 md:min-h-[520px] md:px-10 md:py-14">
-            <h1 className="display m-0 text-[76px] leading-[0.88] md:text-[clamp(80px,11vw,168px)]">
+            <h1 className="display m-0 text-[76px] leading-[1.16] md:text-[clamp(80px,11vw,168px)]">
               Šlapej
               <br />
               těma
@@ -148,13 +149,6 @@ export default async function HomePage() {
               Cyklistický podcast Petra a Honzy. Rozhovory s lidmi, kteří cyklistikou žijí, a každý týden Espresso z
               pelotonu.
             </p>
-            {/* Předplatné je hlavní sdělení: jediné tlačítko v úvodu, platformy vpravo jsou „zdarma“. */}
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-              <SubscribeLink placement="home-hero" className="btn btn-dark px-7 py-4 text-[15px]">
-                Předplatit za {PRICE} měsíčně
-              </SubscribeLink>
-              <p className="m-0 max-w-[340px] text-sm leading-snug">{SUBSCRIPTION_PITCH}</p>
-            </div>
           </div>
           <div className="on-dark flex min-w-0 flex-[1_1_360px] flex-col justify-end bg-ink px-4 pb-6 pt-5 text-bg md:p-10">
             <p className="m-0 mb-2 text-xs font-medium uppercase tracking-[2px] text-on-dark-subtle md:mb-3 md:text-sm">
@@ -166,7 +160,7 @@ export default async function HomePage() {
                 <a
                   key={p.label}
                   href={p.href}
-                  className="display group flex items-center justify-center gap-3 border border-dark-line px-2 py-3.5 text-[19px] leading-none md:justify-between text-bg no-underline md:border-0 md:border-t md:px-0 md:text-[26px] xl:text-[30px]"
+                  className="display group flex items-center justify-center gap-3 border border-dark-line px-2 py-3.5 text-[19px] leading-[1.16] md:justify-between text-bg no-underline md:border-0 md:border-t md:px-0 md:text-[26px] xl:text-[30px]"
                 >
                   <span className="flex items-center gap-2 md:gap-4">
                     <BrandIcon brand={p.brand} className="size-[18px] shrink-0 text-on-dark-muted transition-colors group-hover:text-accent md:size-7" />
@@ -181,12 +175,43 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* 1b · Předplatné: hlavní sdělení webu, samostatně hned pod úvodem */}
+      <section className="md:wrap md:pt-6">
+        <div className="flex flex-wrap items-end gap-x-12 gap-y-8 bg-accent-light px-4 py-10 md:px-10 md:py-14">
+          <div className="min-w-0 flex-[999_1_560px]">
+            <p className="eyebrow m-0 mb-4 text-[13px] tracking-[2px] md:text-sm">Předplatné LEGS:ON</p>
+            <h2 className="display m-0 text-[56px] leading-[1.16] md:text-[clamp(64px,7.5vw,112px)]">
+              Celé díly
+              <br />
+              za {PRICE} měsíčně.
+            </h2>
+            <p className="m-0 mt-5 max-w-[560px] md:text-xl">
+              Na Spotify, Apple i YouTube slyšíš zdarma jen prvních {FREE_PREVIEW_MIN} minut. Předplatitelé mají každé Espresso,
+              rozhovor i speciál celý.
+            </p>
+          </div>
+          <div className="flex min-w-0 flex-[1_1_340px] flex-col gap-5">
+            <ul className="m-0 flex list-none flex-col gap-2.5 p-0 md:text-lg">
+              {["Celé Espresso každý pátek", "Celé rozhovory a speciály", `Už ${SUBSCRIBERS} posluchačů šlape s námi`].map((b) => (
+                <li key={b} className="flex items-center gap-3">
+                  <CheckIcon />
+                  {b}
+                </li>
+              ))}
+            </ul>
+            <SubscribeLink placement="home-spotlight" className="btn btn-dark py-5 text-base">
+              Předplatit za {PRICE} měsíčně
+            </SubscribeLink>
+          </div>
+        </div>
+      </section>
+
       {/* 2 · Poslední díly */}
       <section className="mt-12 bg-bg-light md:mt-24">
         <div className="wrap py-12 md:py-28">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4 md:mb-7">
             <div>
-              <h2 className="display m-0 text-5xl leading-[0.95] md:text-[80px] md:leading-[0.9]">Poslední díly</h2>
+              <h2 className="display m-0 text-5xl leading-[1.16] md:text-[80px] md:leading-[1.16]">Poslední díly</h2>
               <p className="m-0 mt-2 text-[15px] text-body md:mt-3 md:text-[17px]">
                 Každý pátek nové Espresso, k tomu velké rozhovory.
               </p>
@@ -212,14 +237,14 @@ export default async function HomePage() {
                 <div className="aspect-[3/4]">
                   <PersonPlaceholder label={`Foto: ${name}`} />
                 </div>
-                <p className="display m-0 mt-2 text-2xl leading-none md:mt-3.5 md:text-[40px]">{name}</p>
+                <p className="display m-0 mt-2 text-2xl leading-[1.16] md:mt-3.5 md:text-[40px]">{name}</p>
                 <p className="m-0 mt-1 text-sm md:text-[15px]">[Na čem jezdí]</p>
               </div>
             ))}
           </div>
           <div className="min-w-0 flex-[1_1_400px]">
             <p className="m-0 mb-3 text-xs font-semibold uppercase tracking-[2px] md:mb-4 md:text-sm">Za mikrofonem</p>
-            <h2 className="display m-0 text-[52px] leading-[0.9] md:text-[88px]">
+            <h2 className="display m-0 text-[52px] leading-[1.16] md:text-[88px]">
               Ciao, jsme
               <br />
               Petr a Honza.
@@ -240,7 +265,7 @@ export default async function HomePage() {
         <div className="wrap py-14 md:py-36">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4 md:mb-8">
             <div>
-              <h2 className="display m-0 text-[44px] leading-none md:text-[72px]">Články</h2>
+              <h2 className="display m-0 text-[44px] leading-[1.16] md:text-[72px]">Články</h2>
               <p className="m-0 mt-1.5 max-w-[520px] text-[15px] text-muted md:mt-2.5 md:text-[17px]">
                 Z každého dílu vzniká článek. Přečti si to podstatné, a když tě to chytne, pusť si celý díl.
               </p>
@@ -268,7 +293,7 @@ export default async function HomePage() {
       <section className="on-dark bg-ink text-bg">
         <div className="wrap flex flex-wrap items-end justify-between gap-5 py-14 md:gap-12 md:py-28">
           <div className="min-w-0 flex-[1_1_560px]">
-            <h2 className="display m-0 text-[64px] leading-[0.9] md:text-[clamp(64px,8vw,120px)]">
+            <h2 className="display m-0 text-[64px] leading-[1.16] md:text-[clamp(64px,8vw,120px)]">
               Šlapej
               <br />
               s námi.
@@ -278,7 +303,7 @@ export default async function HomePage() {
             </p>
           </div>
           <div className="flex min-w-0 flex-[0_1_380px] flex-col gap-4">
-            <p className="display m-0 text-[40px] normal-case leading-none md:text-[56px]">
+            <p className="display m-0 text-[40px] normal-case leading-[1.16] md:text-[56px]">
               {PRICE} <span className="font-sans text-[15px] text-on-dark-muted md:text-lg">/ měsíc</span>
             </p>
             <SubscribeLink placement="home-band" className="btn btn-accent py-5 text-base">

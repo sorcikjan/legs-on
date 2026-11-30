@@ -44,7 +44,7 @@ export default async function GuestsPage() {
               <PersonPlaceholder iconSize={64} />
             )}
           </div>
-          <p className="display m-0 text-[22px] leading-[1.05] group-hover:underline md:text-[28px]">{g.name}</p>
+          <p className="display m-0 text-[22px] leading-[1.16] group-hover:underline md:text-[28px]">{g.name}</p>
           <p className="m-0 text-sm text-muted">{g.role}</p>
           <p className="eyebrow m-0 text-xs md:text-[13px]">{label}</p>
         </Link>,
