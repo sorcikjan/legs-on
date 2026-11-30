@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { CardStrip, FrontPage, Mosaic } from "@/components/ArticlesPrototypes";
+import { CardStrip, FrontPage, Magazine, Mosaic } from "@/components/ArticlesPrototypes";
 import { withSource } from "@/components/ArticleCard";
 import { getArticles, getGuests } from "@/lib/content";
 import { getEpisodes } from "@/lib/episodes";
 
-/** Dočasné: tři návrhy sekce Články na homepage. Po výběru smazat (i components/ArticlesPrototypes.tsx). */
+/** Dočasné: návrhy sekce Články na homepage. Po výběru smazat (i components/ArticlesPrototypes.tsx). */
 export const revalidate = 900;
 export const metadata: Metadata = { title: "Prototypy článků", robots: { index: false, follow: false } };
 
@@ -25,15 +25,42 @@ export default async function ArticlesPrototypes() {
   return (
     <>
       <nav className="wrap flex flex-wrap gap-3 pb-6 pt-2">
-        <a href="#a" className="pill">A · Titulní strana</a>
-        <a href="#b" className="pill">B · Pás karet</a>
-        <a href="#c" className="pill">C · Mozaika</a>
+        <a href="#d" className="pill">
+          D · Magazín
+        </a>
+        <a href="#a" className="pill">
+          A · Titulní strana
+        </a>
+        <a href="#b" className="pill">
+          B · Pás karet
+        </a>
+        <a href="#c" className="pill">
+          C · Mozaika
+        </a>
       </nav>
-      <Label id="a" name="A · Titulní strana" text="Jeden velký článek s titulkem přes fotku, vedle očíslované titulky bez obrázků. Působí jako přední strana novin." />
+      <Label
+        id="d"
+        name="D · Magazín"
+        text="Podle welovecycling.com: nahoře 1 velký a 2 menší články s titulkem přes fotku, pod tím řádky s náhledem a perexem. Titulky běžným tučným písmem."
+      />
+      <Magazine articles={list} />
+      <Label
+        id="a"
+        name="A · Titulní strana"
+        text="Jeden velký článek s titulkem přes fotku, vedle očíslované titulky bez obrázků. Působí jako přední strana novin."
+      />
       <FrontPage articles={list} />
-      <Label id="b" name="B · Pás karet" text="Vysoké karty s fotkou přes celou plochu, posouvají se do strany (na mobilu prstem). Na konci karta „Všechny články“." />
+      <Label
+        id="b"
+        name="B · Pás karet"
+        text="Vysoké karty s fotkou přes celou plochu, posouvají se do strany (na mobilu prstem). Na konci karta „Všechny články“."
+      />
       <CardStrip articles={list} />
-      <Label id="c" name="C · Mozaika" text="Tmavá sekce s dlaždicemi různé velikosti, jedna jen barevná s velkým titulkem. Odliší se od světlých sekcí kolem." />
+      <Label
+        id="c"
+        name="C · Mozaika"
+        text="Tmavá sekce s dlaždicemi různé velikosti, jedna jen barevná s velkým titulkem. Odliší se od světlých sekcí kolem."
+      />
       <Mosaic articles={list} />
     </>
   );
