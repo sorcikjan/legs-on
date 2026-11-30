@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { StackedLines } from "@/components/bits";
 import Link from "next/link";
 import { CheckIcon } from "@/components/icons";
 import { Faq } from "@/components/Interactive";
@@ -54,10 +55,8 @@ export default async function SubscribePage() {
         <section className="wrap flex flex-wrap items-end gap-14 pb-16 pt-10 md:pb-28 md:pt-[72px]">
           <div className="min-w-0 flex-[999_1_640px]">
             <p className="eyebrow m-0 mb-8 tracking-[2px] text-accent md:mb-10 md:text-[15px]">Předplatné LEGS:ON</p>
-            <h1 className="display m-0 text-[80px] leading-[1.16] md:text-[clamp(88px,12vw,180px)]">
-              Šlapej
-              <br />
-              s námi.
+            <h1 className="display m-0 text-[80px] leading-[0.9] md:text-[clamp(88px,12vw,180px)]">
+              <StackedLines lines={["Šlapej", "s námi."]} />
             </h1>
             <p className="m-0 mt-7 max-w-[560px] text-lg text-on-dark-muted md:text-[21px]">
               Přes 150 dílů jsme natočili z lásky k cyklistice. S tvojí podporou jich natočíme další stovky.
@@ -137,10 +136,8 @@ export default async function SubscribePage() {
       <section className="on-dark bg-ink text-bg">
         <div className="wrap flex flex-wrap items-end justify-between gap-10 py-16 md:py-28">
           <div className="min-w-0 flex-[1_1_560px]">
-            <h2 className="display m-0 text-[56px] leading-[1.16] md:text-[clamp(56px,8vw,120px)]">
-              Tak šlapej
-              <br />
-              těma nohama.
+            <h2 className="display m-0 text-[56px] leading-[0.9] md:text-[clamp(56px,8vw,120px)]">
+              <StackedLines lines={["Tak šlapej", "těma nohama."]} />
             </h2>
             <p className="m-0 mt-4 text-lg text-on-dark-muted">A jedem!!!</p>
           </div>

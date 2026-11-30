@@ -74,3 +74,18 @@ export function SectionLabel({ children, as: As = "h2", className = "" }: { chil
     </As>
   );
 }
+
+/** Velká písmena s háčkem nebo čárkou (Anton je má až 1,10 em nad účařím). */
+const CAP_ACCENT = /[ÁČĎÉĚÍŇÓŘŠŤÚŮÝŽáčďéěíňóřšťúůýž]/;
+
+/**
+ * Nadpis o víc řádcích s těsným řádkováním: místo navíc dostane jen řádek s diakritikou,
+ * aby háček nezasahoval do řádku nad ním. Nadpis má mít `leading-[0.9]`.
+ */
+export function StackedLines({ lines }: { lines: string[] }) {
+  return lines.map((line, i) => (
+    <span key={i} className={`block ${CAP_ACCENT.test(line) ? "pt-[0.3em]" : ""}`}>
+      {line}
+    </span>
+  ));
+}

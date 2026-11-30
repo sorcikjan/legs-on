@@ -1,3 +1,4 @@
+import { StackedLines } from "@/components/bits";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CtaBand } from "@/components/CtaBand";
@@ -33,10 +34,8 @@ export default async function AboutPage() {
     <>
       <JsonLd data={aboutLd()} />
       <section className="wrap pb-14 pt-8 md:pb-[88px] md:pt-14">
-        <h1 className="display m-0 text-[64px] leading-[1.16] md:text-[clamp(80px,11vw,168px)]">
-          Ciao, jsme
-          <br />
-          Petr a Honza.
+        <h1 className="display m-0 text-[64px] leading-[0.9] md:text-[clamp(80px,11vw,168px)]">
+          <StackedLines lines={["Ciao, jsme", "Petr a Honza."]} />
         </h1>
         <p className="m-0 mt-7 max-w-[640px] text-lg md:text-[21px]">
           Baví nás cyklistika natolik, že jsme se rozhodli přispět do mediálního prostoru rozhovory s lidmi, kteří to mají s

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SiteImage } from "@/components/SiteImage";
 import Link from "next/link";
 import { ArticleCard, withSource } from "@/components/ArticleCard";
-import { Breadcrumbs, GuestNames, SectionLabel } from "@/components/bits";
+import { Breadcrumbs, GuestNames, SectionLabel, StackedLines } from "@/components/bits";
 import { CtaBand } from "@/components/CtaBand";
 import { PersonPlaceholder, PlayIcon } from "@/components/icons";
 import { redirectOrNotFound } from "@/lib/redirects";
@@ -67,10 +67,8 @@ export default async function GuestPage({ params }: PageProps<"/hoste/[slug]">) 
           <div className="flex min-w-0 flex-[999_1_560px] flex-col justify-between gap-10 bg-accent px-4 py-8 md:min-h-[520px] md:px-10 md:py-12">
             <p className="eyebrow m-0 tracking-[2px] md:text-[15px]">Host LEGS:ON</p>
             <div>
-              <h1 className="display m-0 text-[72px] leading-[1.16] md:text-[clamp(80px,10vw,150px)]">
-                {first}
-                <br />
-                {rest.join(" ")}.
+              <h1 className="display m-0 text-[72px] leading-[0.9] md:text-[clamp(80px,10vw,150px)]">
+                <StackedLines lines={[first, `${rest.join(" ")}.`]} />
               </h1>
               <p className="m-0 mt-6 max-w-[520px] md:text-xl">{guest.role}</p>
             </div>
