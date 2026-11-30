@@ -42,16 +42,18 @@ const TOPIC_STYLE: Record<Topic, string> = {
   Příběhy: "border border-accent text-ink",
 };
 
-export function TopicTag({ topic, className = "" }: { topic: Topic; className?: string }) {
+export function TopicTag({ topic, className = "", dark = false }: { topic: Topic; className?: string; dark?: boolean }) {
+  // Obrysové štítky by na tmavém pozadí (fotka, tmavá sekce) zmizely.
+  const style = dark && TOPIC_STYLE[topic].startsWith("border") ? "border border-bg text-bg" : TOPIC_STYLE[topic];
   return (
-    <span className={`inline-block px-2 py-[3px] text-[11px] font-semibold uppercase leading-none tracking-[1px] ${TOPIC_STYLE[topic]} ${className}`}>
+    <span className={`inline-block px-2 py-[3px] text-[11px] font-semibold uppercase leading-none tracking-[1px] ${style} ${className}`}>
       {topic}
     </span>
   );
 }
 
 /** Obrázek článku. Obálka dílu (čtverec s textem) se nepřiřezává, ale vloží celá na tmavé pozadí. */
-function Cover({ article, sizes, className }: { article: ArticleWithSource; sizes: string; className: string }) {
+export function Cover({ article, sizes, className }: { article: ArticleWithSource; sizes: string; className: string }) {
   const c = article.cover;
   return (
     <div className={`relative overflow-hidden bg-ink ${className}`}>
