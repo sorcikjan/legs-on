@@ -37,6 +37,17 @@ export default async function AdminEpisode({ params, searchParams }: PageProps<"
             <p className="m-0 whitespace-pre-line text-[15px] text-body">{e.description}</p>
             <p className="m-0 mt-2 text-[13px] text-muted">Adresa /dily/{e.slug} · název a popis se mění na Spotify, web je převezme sám.</p>
           </div>
+          <Field
+            label="V tomto díle probíráme"
+            hint="Jeden bod na řádek, 3–6 bodů. Na webu se zobrazí po uložení; má vést k předplatnému, ne prozradit celý díl."
+          >
+            <textarea
+              name="summary"
+              rows={6}
+              defaultValue={(e.summary_json ? (JSON.parse(e.summary_json) as string[]) : []).join("\n")}
+              className={input}
+            />
+          </Field>
           <Field label="Kapitoly" hint={<>Každá na řádek: <code>12:34 Název kapitoly</code>. Bez času jen název.</>}>
             <textarea name="chapters" rows={10} defaultValue={chaptersToText(e.chapters_json ? JSON.parse(e.chapters_json) : [])} className={`${input} font-mono text-[14px]`} />
           </Field>

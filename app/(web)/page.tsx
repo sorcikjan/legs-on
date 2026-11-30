@@ -12,7 +12,7 @@ import { getEpisodes, type Episode } from "@/lib/episodes";
 import { shortDate } from "@/lib/format";
 import { podcastSeriesLd } from "@/lib/jsonld";
 import { BrandIcon, type Brand } from "@/components/BrandIcon";
-import { PLATFORMS, PRICE, STATS } from "@/lib/site";
+import { PLATFORMS, PRICE, STATS, SUBSCRIPTION_PITCH } from "@/lib/site";
 
 /** Záchranná síť, kdyby revalidace po nasazení nebo po úpravě selhala (docs/tech/SPIKE-CLOUDFLARE.md). */
 export const revalidate = 900;
@@ -148,38 +148,34 @@ export default async function HomePage() {
               Cyklistický podcast Petra a Honzy. Rozhovory s lidmi, kteří cyklistikou žijí, a každý týden Espresso z
               pelotonu.
             </p>
+            {/* Předplatné je hlavní sdělení: jediné tlačítko v úvodu, platformy vpravo jsou „zdarma“. */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+              <SubscribeLink placement="home-hero" className="btn btn-dark px-7 py-4 text-[15px]">
+                Předplatit za {PRICE} měsíčně
+              </SubscribeLink>
+              <p className="m-0 max-w-[340px] text-sm leading-snug">{SUBSCRIPTION_PITCH}</p>
+            </div>
           </div>
           <div className="on-dark flex min-w-0 flex-[1_1_360px] flex-col justify-end bg-ink px-4 pb-6 pt-5 text-bg md:p-10">
             <p className="m-0 mb-2 text-xs font-medium uppercase tracking-[2px] text-on-dark-subtle md:mb-3 md:text-sm">
-              Poslouchej
+              Poslouchej zdarma
             </p>
-            {/* Desktop: řádky, mobil: mřížka 2×2 */}
-            <div className="grid grid-cols-2 gap-2 md:flex md:flex-col md:gap-0">
+            {/* Desktop: řádky, mobil: mřížka */}
+            <div className="grid grid-cols-3 gap-2 md:flex md:flex-col md:gap-0">
               {listen.map((p) => (
                 <a
                   key={p.label}
                   href={p.href}
-                  className="display group flex items-center justify-between gap-3 border border-dark-line px-3 py-3.5 text-[22px] leading-none text-bg no-underline md:border-0 md:border-t md:px-0 md:text-[26px] xl:text-[30px]"
+                  className="display group flex items-center justify-center gap-3 border border-dark-line px-2 py-3.5 text-[19px] leading-none md:justify-between text-bg no-underline md:border-0 md:border-t md:px-0 md:text-[26px] xl:text-[30px]"
                 >
-                  <span className="flex items-center gap-2.5 md:gap-4">
-                    <BrandIcon brand={p.brand} className="size-5 shrink-0 text-on-dark-muted transition-colors group-hover:text-accent md:size-7" />
+                  <span className="flex items-center gap-2 md:gap-4">
+                    <BrandIcon brand={p.brand} className="size-[18px] shrink-0 text-on-dark-muted transition-colors group-hover:text-accent md:size-7" />
                     <span className="md:hidden">{p.short}</span>
                     <span className="hidden whitespace-nowrap md:inline">{p.label}</span>
                   </span>
                   <span aria-hidden="true" className="hidden md:inline">→</span>
                 </a>
               ))}
-              <SubscribeLink
-                placement="home-listen"
-                className="display flex items-center justify-between gap-3 border border-dark-line px-3 py-3.5 text-[22px] leading-none text-accent no-underline md:border-0 md:border-t md:px-0 md:text-[26px] xl:text-[30px]"
-              >
-                {/* Logo Herohero zatím nemáme: odsazení drží text v ose s ostatními. */}
-                <span className="flex items-center gap-2.5 md:gap-4">
-                  <span aria-hidden="true" className="size-5 shrink-0 md:size-7" />
-                  Herohero
-                </span>
-                <span aria-hidden="true" className="hidden md:inline">→</span>
-              </SubscribeLink>
             </div>
           </div>
         </div>
@@ -278,7 +274,7 @@ export default async function HomePage() {
               s námi.
             </h2>
             <p className="m-0 mt-3.5 max-w-[520px] text-on-dark-muted md:mt-5 md:text-[19px]">
-              Předplatitelé na Herohero drží LEGS:ON v sedle. [Co předplatitelé dostávají.]
+              {SUBSCRIPTION_PITCH} Předplatitelé na Herohero drží LEGS:ON v sedle.
             </p>
           </div>
           <div className="flex min-w-0 flex-[0_1_380px] flex-col gap-4">

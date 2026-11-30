@@ -4,7 +4,7 @@ import { CheckIcon } from "@/components/icons";
 import { Faq } from "@/components/Interactive";
 import { HeroheroLink } from "@/components/TrackedLink";
 import { getEpisodes } from "@/lib/episodes";
-import { heroheroUrl, PRICE, STATS } from "@/lib/site";
+import { FREE_PREVIEW_MIN, heroheroUrl, PRICE, STATS } from "@/lib/site";
 
 /** Záchranná síť, kdyby revalidace po nasazení nebo po úpravě selhala (docs/tech/SPIKE-CLOUDFLARE.md). */
 export const revalidate = 900;
@@ -12,7 +12,7 @@ export const revalidate = 900;
 export const metadata: Metadata = {
   title: "Předplatné – šlapej s námi",
   description:
-    "Podpoř cyklistický podcast LEGS:ON předplatným na Herohero. Díky předplatitelům vznikají další rozhovory, Espressa i články.",
+    "Předplatné LEGS:ON za 5 € měsíčně: celá Espressa, rozhovory a speciály. Zdarma je jen prvních 30 minut každého dílu.",
   alternates: { canonical: "/predplatne" },
 };
 
@@ -21,17 +21,17 @@ const FAQ = [
     q: "Co je Herohero?",
     a: "Česká platforma, přes kterou můžeš přímo podporovat tvůrce a dostávat od nich obsah pro předplatitele. LEGS:ON tam má svou stránku.",
   },
-  { q: "Kolik to stojí?", a: `${PRICE} měsíčně. [Doplnit případné další úrovně.]` },
+  { q: "Kolik to stojí?", a: `${PRICE} měsíčně. Jedna úroveň, žádné balíčky.` },
   { q: "Můžu předplatné zrušit?", a: "[Doplnit podle podmínek Herohero.]" },
   {
     q: "Přijdu bez předplatného o díly?",
-    a: "Ne. Rozhovory i Espresso zůstávají zdarma na všech platformách. Předplatné je podpora navíc.",
+    a: `Na Spotify, Apple Podcasts i YouTube zůstává zdarma ukázka, zhruba prvních ${FREE_PREVIEW_MIN} minut každého dílu. Celá Espressa, rozhovory a speciály jsou pro předplatitele.`,
   },
 ];
 
 const BENEFITS = [
-  { title: "[Benefit 1]", text: "[Jednou větou, co přesně předplatitel dostane a jak často.]" },
-  { title: "[Benefit 2]", text: "[Popis.]" },
+  { title: "Celé Espresso každý pátek", text: `Ne jen prvních ${FREE_PREVIEW_MIN} minut. Celý týden v pelotonu od začátku do konce.` },
+  { title: "Celé rozhovory a speciály", text: "Dlouhé rozhovory s lidmi, kteří cyklistikou žijí, i speciály v plné délce." },
   {
     title: "Dobrý pocit, že LEGS:ON jede dál",
     text: "Každé předplatné jde na techniku, hosty a čas, který do podcastu dáváme.",
@@ -70,7 +70,7 @@ export default async function SubscribePage() {
               <span className="font-sans text-lg text-muted"> / měsíc</span>
             </p>
             <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-base">
-              {["[Benefit 1 – např. bonusové díly]", "[Benefit 2]", "[Benefit 3]"].map((b) => (
+              {["Celá Espressa každý pátek", "Celé rozhovory a speciály", "Podpora, díky které LEGS:ON jede dál"].map((b) => (
                 <li key={b} className="flex gap-2.5">
                   <CheckIcon />
                   {b}

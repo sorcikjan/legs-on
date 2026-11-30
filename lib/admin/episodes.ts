@@ -40,6 +40,7 @@ export type AdminEpisode = {
   image_url: string | null;
   cover_url: string | null;
   chapters_json: string | null;
+  summary_json: string | null;
   noindex: number;
   guest_ids: number[];
 };

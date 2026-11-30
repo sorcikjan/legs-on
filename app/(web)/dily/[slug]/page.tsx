@@ -1,21 +1,42 @@
 import type { Metadata } from "next";
 import { SiteImage } from "@/components/SiteImage";
 import Link from "next/link";
-import { ArticleCard, withSource } from "@/components/ArticleCard";
 import { Breadcrumbs } from "@/components/bits";
 import { CtaBand } from "@/components/CtaBand";
 import { EpisodeList } from "@/components/EpisodeRow";
-import { Collapsible, ShareButtons } from "@/components/Interactive";
+import { ShareButtons } from "@/components/Interactive";
 import { redirectOrNotFound } from "@/lib/redirects";
 import { JsonLd } from "@/components/JsonLd";
 import { Chapters, EpisodePlayer } from "@/components/player/EpisodePlayer";
 import { SubscribeLink } from "@/components/TrackedLink";
-import { getArticles, getGuest, getGuests } from "@/lib/content";
-import { episodeRef, episodeTag, getEpisode, getEpisodes, playable, type Series } from "@/lib/episodes";
+import { getGuest } from "@/lib/content";
+import { episodeTag, getEpisode, getEpisodes, playable, type Episode, type Series } from "@/lib/episodes";
 import { longDate } from "@/lib/format";
 import { podcastEpisodeLd } from "@/lib/jsonld";
 import { BrandIcon } from "@/components/BrandIcon";
-import { PLATFORMS } from "@/lib/site";
+import { PLATFORMS, PRICE, SUBSCRIPTION_PITCH } from "@/lib/site";
+
+/**
+ * Stránka dílu vede k předplatnému: na platformách je zdarma jen ukázka, celý díl je na Herohero.
+ * Díl a článek jsou samostatné (ROZHODNUTI.md 2026-11-30), proto tu nejsou články.
+ */
+function Paywall({ episode }: { episode: Episode }) {
+  return (
+    <div className="on-dark flex flex-col gap-5 bg-ink p-7 text-bg md:p-10">
+      <p className="eyebrow m-0 text-[13px] tracking-[2px] text-accent">Celý díl s předplatným</p>
+      <p className="display m-0 text-[40px] leading-[0.95] md:text-[56px]">
+        {episode.series === "Espresso" ? "Dopij celé Espresso." : "Doposlouchej celý rozhovor."}
+      </p>
+      <p className="m-0 max-w-[560px] text-on-dark-muted md:text-lg">{SUBSCRIPTION_PITCH}</p>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <SubscribeLink placement="dil-paywall" className="btn btn-accent px-8 py-4 text-base">
+          Předplatit za {PRICE} měsíčně
+        </SubscribeLink>
+        <span className="text-sm text-on-dark-subtle">Platba i poslech přes Herohero.</span>
+      </div>
+    </div>
+  );
+}
 
 const SERIES_NAMES: Record<Series, string> = {
   Rozhovor: "Rozhovory",
@@ -41,7 +62,7 @@ export async function generateMetadata({ params }: PageProps<"/dily/[slug]">): P
         : `${episode.guest}: ${episode.title} (rozhovor ${episode.label})`
       : `${episodeTag(episode)}: ${episode.title}`;
   const description = episode.description.startsWith("[")
-    ? `${episodeTag(episode)} podcastu LEGS:ON – ${episode.title} Poslechni si díl, kapitoly a přepis.`
+    ? `${episodeTag(episode)} podcastu LEGS:ON – ${episode.title} Poslechni si ukázku a zjisti, o čem díl je.`
     : episode.description;
   return {
     ...(episode.noindex && { robots: { index: false, follow: true } }),
@@ -59,20 +80,10 @@ export async function generateMetadata({ params }: PageProps<"/dily/[slug]">): P
 
 export default async function EpisodePage({ params }: PageProps<"/dily/[slug]">) {
   const { slug } = await params;
-  const [episode, episodes, articles, guests] = await Promise.all([
-    getEpisode(slug),
-    getEpisodes(),
-    getArticles(),
-    getGuests(),
-  ]);
+  const [episode, episodes] = await Promise.all([getEpisode(slug), getEpisodes()]);
   if (!episode) return redirectOrNotFound(`/dily/${slug}`);
 
   const guest = episode.guestSlug ? await getGuest(episode.guestSlug) : undefined;
-  const related = withSource(
-    articles.filter((a) => a.episode === episodeRef(episode)),
-    guests,
-    episodes,
-  );
   const more = episodes.filter((e) => e.slug !== episode.slug).slice(0, 3);
   const isInterview = episode.series === "Rozhovor";
   const [firstName, ...rest] = (episode.guest ?? "").split(" ");
@@ -184,6 +195,20 @@ export default async function EpisodePage({ params }: PageProps<"/dily/[slug]">)
             <p className="m-0 max-w-[720px] md:text-[19px]">{episode.description}</p>
           </div>
 
+          {episode.summary.length > 0 && (
+            <div>
+              <h2 className="display m-0 mb-5 text-[40px] leading-none md:text-5xl">V tomto díle probíráme</h2>
+              <ul className="m-0 flex max-w-[720px] list-none flex-col gap-3 p-0 md:text-[19px]">
+                {episode.summary.map((point) => (
+                  <li key={point} className="flex gap-3.5">
+                    <span aria-hidden="true" className="mt-[0.55em] size-2 flex-none bg-accent" />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {episode.chapters.length > 0 && (
             <div>
               <h2 className="display m-0 mb-4 text-[40px] leading-none md:text-5xl">Kapitoly</h2>
@@ -191,34 +216,7 @@ export default async function EpisodePage({ params }: PageProps<"/dily/[slug]">)
             </div>
           )}
 
-          <div>
-            <h2 className="display m-0 mb-4 text-[40px] leading-none md:text-5xl">Přepis</h2>
-            <div className="bg-bg-light p-6 md:p-8">
-              {episode.transcript.length > 0 ? (
-                <Collapsible>
-                  {episode.transcript.map((line, i) => (
-                    <p key={i} className={`m-0 text-base ${i > 0 ? "mt-4" : ""} ${line.speaker ? "text-body" : "text-[#8A8478]"}`}>
-                      {line.speaker && <strong className="font-semibold text-ink">{line.speaker}: </strong>}
-                      {line.text}
-                    </p>
-                  ))}
-                </Collapsible>
-              ) : (
-                <p className="m-0 text-base text-body">[Přepis se vygeneruje automaticky z audia a pomůže dílu ve vyhledávání.]</p>
-              )}
-            </div>
-          </div>
-
-          {related.length > 0 && (
-            <div>
-              <h2 className="display m-0 mb-6 text-[40px] leading-none md:text-5xl">Články z tohoto dílu</h2>
-              <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-8">
-                {related.map((a) => (
-                  <ArticleCard key={a.slug} article={a} showSource={false} titleSize="text-[22px]" />
-                ))}
-              </div>
-            </div>
-          )}
+          <Paywall episode={episode} />
         </div>
 
         <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
@@ -234,13 +232,6 @@ export default async function EpisodePage({ params }: PageProps<"/dily/[slug]">)
               </div>
             </Link>
           )}
-          <div className="on-dark flex flex-col gap-4 bg-ink p-8 text-bg">
-            <p className="display m-0 text-[44px] leading-[0.95]">Baví tě LEGS:ON?</p>
-            <p className="m-0 text-[15px] text-on-dark-muted">Podpoř nás na Herohero a pomoz nám točit další rozhovory.</p>
-            <SubscribeLink placement="dil-aside" className="btn btn-accent py-4">
-              Předplatit
-            </SubscribeLink>
-          </div>
           <div className="py-2">
             <p className="eyebrow m-0 mb-2">Sdílet díl</p>
             <ShareButtons path={`/dily/${episode.slug}`} title={episode.title} />

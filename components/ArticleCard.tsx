@@ -4,7 +4,7 @@ import { articleSource, topicSlug, type Article, type Guest, type Topic } from "
 import { episodeRef, type Episode } from "@/lib/episodes";
 
 /**
- * Články jako magazín z dílů: každý má obrázek (vlastní fotka → fotka hosta → fotka dílu → obálka dílu),
+ * Články jsou samostatné, díl je jen volitelná vazba (ROZHODNUTI.md 2026-11-30). Každý má obrázek (vlastní fotka → fotka hosta → fotka dílu → obálka dílu),
  * titulek písmem Anton jako díly a téma barevným štítkem.
  */
 
@@ -73,7 +73,7 @@ function Cover({ article, sizes, className }: { article: ArticleWithSource; size
 /** Karta do mřížky: obrázek, téma, titulek, zdroj. */
 export function ArticleCard({
   article,
-  showSource = true,
+  showSource = false,
   titleSize = "text-[22px] md:text-[24px]",
   showTime = true,
 }: {
@@ -125,7 +125,7 @@ export function FeaturedArticles({
         <Cover article={main} sizes="(min-width: 1320px) 780px, (min-width: 1024px) 60vw, 100vw" className="aspect-[3/2] w-full lg:aspect-[16/10]" />
         <p className="m-0 mt-1 flex flex-wrap items-center gap-2.5 text-[13px] text-muted">
           <TopicTag topic={main.topic} />
-          <span>{main.source} · {main.minutes} min čtení</span>
+          <span>{main.minutes} min čtení</span>
         </p>
         <H className="display m-0 text-[34px] leading-[1.12] group-hover:underline group-hover:decoration-[3px] group-hover:underline-offset-[6px] md:text-[52px]">
           {main.title}

@@ -9,7 +9,7 @@ import { requireEditor } from "@/lib/editor";
 
 /**
  * Díl: název, popis, audio a datum jdou z RSS (mění se na Spotify). Tady se doplňuje jen to, co v RSS není:
- * hosté, kapitoly, fotka bez textu, skrytí. Synchronizace tato pole nikdy nepřepisuje.
+ * hosté, kapitoly, shrnutí „V tomto díle probíráme“, fotka bez textu, skrytí. Synchronizace tato pole nikdy nepřepisuje.
  */
 export async function saveEpisode(_: FormState, form: FormData): Promise<FormState> {
   const editor = await requireEditor();
@@ -21,14 +21,20 @@ export async function saveEpisode(_: FormState, form: FormData): Promise<FormSta
   const intent = String(form.get("intent") ?? "save");
   const status = intent === "hide" ? "withdrawn" : intent === "show" ? "published" : before.status;
   const chapters = textToChapters(String(form.get("chapters") ?? ""));
+  // Jeden bod na řádek; odrážky a pomlčky na začátku se ignorují.
+  const summary = String(form.get("summary") ?? "")
+    .split(/\r?\n/)
+    .map((l) => l.replace(/^\s*[-–•*]\s*/, "").trim())
+    .filter(Boolean);
   const guestIds = form.getAll("guest_ids").map(Number).filter((n) => n > 0);
 
   await db.batch([
     db
-      .prepare("UPDATE episodes SET image_url = ?, chapters_json = ?, noindex = ?, status = ?, updated_at = ? WHERE guid = ?")
+      .prepare("UPDATE episodes SET image_url = ?, chapters_json = ?, summary_json = ?, noindex = ?, status = ?, updated_at = ? WHERE guid = ?")
       .bind(
         String(form.get("image_url") ?? "").trim() || null,
         chapters.length ? JSON.stringify(chapters) : null,
+        summary.length ? JSON.stringify(summary) : null,
         form.get("noindex") === "on" ? 1 : 0,
         status,
         nowIso(),

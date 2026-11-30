@@ -49,6 +49,8 @@ export type Episode = {
   description: string;
   chapters: Chapter[];
   transcript: TranscriptLine[];
+  /** „V tomto díle probíráme“: body schválené v administraci. */
+  summary: string[];
   noindex?: boolean;
 };
 
@@ -108,6 +110,7 @@ export function normalizeEpisode(input: EpisodeInput): Episode {
     description: input.description ?? "[Popis dílu chybí v RSS feedu.]",
     chapters: input.chapters ?? [],
     transcript: input.transcript ?? [],
+    summary: [],
   };
 }
 
@@ -146,6 +149,7 @@ type EpisodeRow = {
   series: Series;
   num: number | null;
   chapters_json: string | null;
+  summary_json: string | null;
   noindex: number;
   guest_name: string | null;
   guest_slug: string | null;
@@ -173,6 +177,7 @@ function rowToEpisode(r: EpisodeRow): Episode {
     description: r.description ?? "[Popis dílu chybí v RSS feedu.]",
     chapters: r.chapters_json ? JSON.parse(r.chapters_json) : [],
     transcript: [],
+    summary: r.summary_json ? JSON.parse(r.summary_json) : [],
     noindex: r.noindex === 1,
   };
 }
@@ -184,7 +189,7 @@ export const getEpisodes = cache(async (): Promise<Episode[]> => {
   const { results } = await db
     .prepare(
       `SELECT e.guid, e.slug, e.title, e.description, e.audio_url, e.cover_url, e.image_url, e.duration_s,
-              e.published_at, e.series, e.num, e.chapters_json, e.noindex, p.name AS guest_name, p.slug AS guest_slug
+              e.published_at, e.series, e.num, e.chapters_json, e.summary_json, e.noindex, p.name AS guest_name, p.slug AS guest_slug
          FROM episodes e
          LEFT JOIN episode_people ep ON ep.episode_guid = e.guid AND ep.role = 'guest' AND ep.position = 0
          LEFT JOIN people p ON p.id = ep.person_id AND p.deleted_at IS NULL

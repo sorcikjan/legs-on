@@ -28,9 +28,10 @@ Google / Discover → článek → přehrát díl → `/predplatne` → Herohero
 - **Náklady drží kalkulace** („LEGS:ON web – roční kalkulace nákladů“ na Claudu, cca 4 100 Kč/rok v doporučené variantě). Nová placená služba se přidává jen se záznamem v `ROZHODNUTI.md`.
 - **Testovací prostředí bez hesla, ale neindexované.** Do přesunu na produkci web nevidí vyhledávače (noindex); adresu lze sdílet ke kontrole. Na produkci se nejdřív pustí indexace, komunikace až v den D.
 
-## Díl vs. článek: hranice
-- **Detail dílu:** strohá stránka. „Tady je díl, pusť si ho“ + krátký perex z popisu, který tvůrci napsali pro streamy, + přehrávač, odkazy na platformy a CTA na předplatné. **[návrh]** Díl se publikuje automaticky hned po načtení z RSS, protože jeho text už tvůrci schválili při vydání.
-- **Článek:** delší čtení k tématu, které díl jen nakousne (rozhovor s cyklistou, rozbor závodu, glosa). Je to hlavní nástroj SEO a Discoveru. Vzniká z přepisu jako koncept a publikuje se jen po schválení.
+## Díl a článek: dvě samostatné věci **[rozhodnuto 2026-11-30]**
+- **Detail dílu** vede k předplatnému. Obsahuje přehrávač s ukázkou (na platformách je zdarma zhruba prvních 30 minut), odkazy na platformy, perex z RSS, body „V tomto díle probíráme“ a blok předplatného (5 € měsíčně: celá Espressa, rozhovory, speciály). Žádný přepis „Honza řekne, Petr řekne“. Body připraví AI z audia nebo tvůrci; na web jde jen to, co je uložené v administraci. Díl se publikuje automaticky po načtení z RSS, protože jeho text tvůrci schválili při vydání.
+- **Článek** je samostatný: téma, rozbor, glosa, nemusí vycházet z dílu. Je to hlavní nástroj SEO a Discoveru a publikuje se jen po schválení. Díl k němu jde volitelně připojit (rámeček „Slyšeli jste už díl…?“), pevná vazba není.
+- **Otevřené:** plné audio pro AI shrnutí. Veřejný feed má jen ukázky, shrnutí z něj by pokrylo jen začátek dílu (`OTEVRENE.md`).
 
 ## Dlouhodobá vize (rok)
 Web roste od domova podcastu k **českému a slovenskému cyklistickému zpravodajskému webu** postavenému na obsahu, který kluci už vytvářejí. Konkurence v CZ/SK je malá. Fázuje se tak, aby provoz zvládli při svém čase:

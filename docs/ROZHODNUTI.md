@@ -4,6 +4,8 @@ Nejnovější nahoře. Kdo = kdo rozhodl nebo schválil (Jan / tvůrci / společ
 
 | Datum | Rozhodnutí | Proč | Kdo |
 |---|---|---|---|
+| 2026-11-30 | Díl a článek jsou samostatné entity. Stránka dílu = přehrávač s ukázkou, odkazy na platformy, perex z RSS, body „V tomto díle probíráme“ (připraví AI z audia nebo tvůrci, na web jde jen uložené v administraci) a blok předplatného. Články na stránce dílu nejsou. Článek je samostatný; díl k němu jde volitelně připojit („Slyšeli jste už díl…?“), pevná vazba se nedělá. Mění „Díl vs. článek“ v PRODUKT.md. | Původní tenká vazba se při upřesňování ukázala jako nesmyslná: článek nemusí vycházet z dílu a stránka dílu má vést k předplatnému. | Jan |
+| 2026-11-30 | Předplatné: 5 € měsíčně na Herohero, jedna úroveň. Dává celá Espressa, rozhovory a speciály; zdarma je na platformách jen ukázka, zhruba prvních 30 minut. Předplatné je hlavní sdělení homepage (tlačítko v úvodu, platformy jako „Poslouchej zdarma“). | Byznysový cíl 100 → 200 předplatitelů; úvod se choval jako rozcestník na platformy. | Jan |
 | 2026-11-27 | Měření návštěvnosti: Google Analytics 4 s cookie lištou (Consent Mode v2). Účet GA se zakládá na společný e-mail podcastu. | Kalkulace s GA4 počítá; bez souhlasu se analytické cookies v ČR nesmí zapnout. | Jan |
 | 2026-11-27 | Do administrace se na testovacím prostředí přihlašuje heslem (`ADMIN_PASSWORD`, jméno = autor změn). Cloudflare Access s e-mailovým kódem se zapne na produkční doméně. | Access chrání jen cesty na vlastní doméně; workers.dev doména účtu není. Kód přijímá obojí, Access má přednost. | Jan |
 | 2026-11-27 | Administrace bez návrhu od Designera: jednoduché seznamy a formuláře v barvách a písmech webu. | Rychlost; administraci vidí jen tvůrci. | Jan |

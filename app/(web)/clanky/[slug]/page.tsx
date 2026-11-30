@@ -110,7 +110,6 @@ export default async function ArticlePage({ params }: PageProps<"/clanky/[slug]"
   const episode = await findEpisodeRef(article.episode);
   const articleGuests = guests.filter((g) => article.guests.includes(g.slug));
   const guest = articleGuests[0];
-  const [withMeta] = withSource([article], guests, episodes);
   const related = withSource(
     articles
       .filter((a) => a.slug !== article.slug)
@@ -139,22 +138,7 @@ export default async function ArticlePage({ params }: PageProps<"/clanky/[slug]"
             </h1>
             <p className="m-0 mt-5 text-lg leading-[1.55] text-body md:text-[21px]">{article.perex}</p>
             <p className="m-0 mt-6 text-sm text-muted">
-              {episode ? (
-                <>
-                  Z {episode.series === "Rozhovor" ? "rozhovoru" : "Espressa"}{" "}
-                  <TrackedLink
-                    href={`/dily/${episode.slug}`}
-                    event="article_to_episode_click"
-                    eventProps={{ article: article.slug, placement: "meta" }}
-                    className="text-ink"
-                  >
-                    {episode.label}
-                  </TrackedLink>
-                </>
-              ) : (
-                withMeta.source
-              )}{" "}
-              · {article.minutes} min čtení · {longDate(article.date)} · Petr a Honza
+              {article.minutes} min čtení · {longDate(article.date)} · Petr a Honza
             </p>
           </header>
 
@@ -181,7 +165,7 @@ export default async function ArticlePage({ params }: PageProps<"/clanky/[slug]"
                   <SiteImage src={guest.photo} alt="" width={192} height={224} className="block h-28 w-24 flex-none object-cover object-top" />
                 )}
                 <div className="min-w-0 flex-[1_1_300px] leading-normal">
-                  <p className="m-0 text-[13px] text-muted">Celý {episode.series === "Rozhovor" ? "rozhovor" : "díl"}</p>
+                  <p className="m-0 text-[13px] text-muted">Slyšeli jste už díl…?</p>
                   <p className="m-0 mt-1 text-[22px] font-medium">
                     {guest ? `${guest.name} v LEGS:ON ${episode.label}` : `${episode.series} ${episode.label}: ${episode.title}`}
                   </p>

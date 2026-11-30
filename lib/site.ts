@@ -40,7 +40,11 @@ export const STATS = {
   since: 2021,
 };
 
-export const PRICE = "[XX] Kč";
+export const PRICE = "5 €";
+
+/** Co předplatné dává (Jan 2026-11-30). Zdarma je na platformách jen ukázka, zhruba prvních 30 minut. */
+export const FREE_PREVIEW_MIN = 30;
+export const SUBSCRIPTION_PITCH = "Celé díly Espressa, rozhovorů i speciálů. Zdarma slyšíš jen prvních 30 minut.";
 
 const HEROHERO_URL = "https://herohero.co/legson";
 
