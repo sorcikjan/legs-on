@@ -4,7 +4,8 @@ import Link from "next/link";
 import { ArticlesMagazine, withSource } from "@/components/ArticleCard";
 import { GuestNames, SectionLabel, StackedLines } from "@/components/bits";
 import { EpisodeList } from "@/components/EpisodeRow";
-import { PersonPlaceholder, PlayIcon } from "@/components/icons";
+import { CheckIcon, LockIcon, PersonPlaceholder, PlayIcon } from "@/components/icons";
+import { PreviewBar } from "@/components/PreviewBar";
 import { JsonLd } from "@/components/JsonLd";
 import { SubscribeLink } from "@/components/TrackedLink";
 import { getArticles, getGuests } from "@/lib/content";
@@ -205,24 +206,52 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 1b · Předplatné: hlavní sdělení webu jako pruh hned pod úvodem */}
-      <section className="md:wrap md:pt-4">
-        <div className="flex flex-col gap-4 bg-accent-light px-4 py-6 md:flex-row md:items-center md:justify-between md:gap-10 md:px-10 md:py-7">
+      {/* 1b · Předplatné: hlavní CTA webu jako samostatný blok mezi úvodem a díly */}
+      <section className="on-dark mt-12 bg-ink text-bg md:mt-20">
+        <div className="wrap grid gap-10 py-12 md:py-20 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-center lg:gap-20">
           <div className="min-w-0">
-            <p className="display m-0 text-[30px] leading-[1.16] md:text-[40px]">Celé díly za {PRICE} měsíčně</p>
-            <p className="m-0 mt-1 max-w-[720px] text-[15px] md:text-base">
-              Zdarma slyšíš jen prvních {FREE_PREVIEW_MIN} minut. Předplatitelé mají každé Espresso, rozhovor i speciál celý. Už{" "}
-              {SUBSCRIBERS} posluchačů šlape s námi.
+            <p className="eyebrow m-0 flex items-center gap-3 text-accent">
+              <span className="flex size-9 flex-none items-center justify-center rounded-full bg-accent text-ink">
+                <LockIcon size={15} />
+              </span>
+              Předplatné LEGS:ON
+            </p>
+            <h2 className="display m-0 mt-5 text-[44px] leading-[1.1] md:text-[clamp(56px,6vw,88px)]">
+              Poslouchej celé díly, ne jen ukázku.
+            </h2>
+            <ul className="m-0 mt-7 flex list-none flex-col gap-3 p-0 text-on-dark-muted md:text-lg">
+              {[
+                "Celé Espresso každý pátek",
+                `Celé rozhovory a speciály, ne jen prvních ${FREE_PREVIEW_MIN} minut`,
+                "Podpoříš, aby LEGS:ON jel dál",
+              ].map((t) => (
+                <li key={t} className="flex items-start gap-3">
+                  <span className="mt-0.5 flex-none text-accent">
+                    <CheckIcon />
+                  </span>
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="flex min-w-0 flex-col gap-6 border border-dark-line p-6 md:p-9">
+            <p className="m-0 flex items-baseline gap-3">
+              <span className="display text-[72px] leading-none md:text-[96px]">{PRICE}</span>
+              <span className="text-lg text-on-dark-muted">měsíčně</span>
+            </p>
+            <PreviewBar />
+            <SubscribeLink placement="home-strip" className="btn btn-accent w-full gap-2.5 px-8 py-5 text-base">
+              Předplatit za {PRICE} měsíčně
+            </SubscribeLink>
+            <p className="m-0 text-center text-sm text-on-dark-subtle">
+              Už {SUBSCRIBERS} posluchačů šlape s námi · Platba i poslech přes Herohero
             </p>
           </div>
-          <SubscribeLink placement="home-strip" className="btn btn-dark shrink-0 px-8 py-4 text-[15px]">
-            Předplatit
-          </SubscribeLink>
         </div>
       </section>
 
       {/* 2 · Poslední díly */}
-      <section className="mt-12 bg-bg-light md:mt-24">
+      <section className="bg-bg-light">
         <div className="wrap py-12 md:py-28">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4 md:mb-7">
             <div>
