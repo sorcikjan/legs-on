@@ -15,7 +15,7 @@ import { episodeTag, getEpisode, getEpisodes, playable, type Episode, type Serie
 import { longDate } from "@/lib/format";
 import { podcastEpisodeLd } from "@/lib/jsonld";
 import { BrandIcon } from "@/components/BrandIcon";
-import { PLATFORMS, PRICE, SUBSCRIPTION_PITCH } from "@/lib/site";
+import { FREE_PREVIEW_MIN, PLATFORMS, PRICE, SUBSCRIPTION_PITCH } from "@/lib/site";
 
 /**
  * Stránka dílu vede k předplatnému: na platformách je zdarma jen ukázka, celý díl je na Herohero.
@@ -23,15 +23,33 @@ import { PLATFORMS, PRICE, SUBSCRIPTION_PITCH } from "@/lib/site";
  */
 function Paywall({ episode }: { episode: Episode }) {
   return (
-    <div id="predplatne" className="on-dark flex scroll-mt-6 flex-col gap-5 bg-ink p-7 text-bg md:p-10">
-      <p className="eyebrow m-0 text-[13px] tracking-[2px] text-accent">Celý díl s předplatným</p>
+    <div id="predplatne" className="on-dark flex scroll-mt-6 flex-col gap-6 bg-ink p-7 text-bg md:p-10">
+      <div className="flex items-center gap-4">
+        <span className="flex size-12 flex-none items-center justify-center rounded-full bg-accent text-ink md:size-14">
+          <LockIcon size={22} />
+        </span>
+        <p className="eyebrow m-0 text-[13px] tracking-[2px] text-accent">Zbytek dílu je zamčený</p>
+      </div>
       <p className="display m-0 text-[40px] leading-[1.16] md:text-[56px]">
         {episode.series === "Espresso" ? "Dopij celé Espresso." : "Doposlouchej celý rozhovor."}
       </p>
+      {/* Co je zdarma a co ne: ukázka (prvních FREE_PREVIEW_MIN minut) vs. zamčený zbytek. */}
+      <div className="max-w-[640px]">
+        <div aria-hidden="true" className="flex h-2.5 gap-1">
+          <span className="w-[38%] bg-accent" />
+          <span className="flex-1 bg-[repeating-linear-gradient(135deg,var(--dark-line)_0_6px,transparent_6px_12px)] outline outline-1 -outline-offset-1 outline-dark-line" />
+        </div>
+        <div className="mt-2.5 flex justify-between gap-4 text-sm">
+          <span className="text-on-dark-muted">Prvních {FREE_PREVIEW_MIN} minut zdarma</span>
+          <span className="flex items-center gap-1.5 font-medium text-accent">
+            <LockIcon size={13} /> Celý díl s předplatným
+          </span>
+        </div>
+      </div>
       <p className="m-0 max-w-[560px] text-on-dark-muted md:text-lg">{SUBSCRIPTION_PITCH}</p>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <SubscribeLink placement="dil-paywall" className="btn btn-accent px-8 py-4 text-base">
-          Předplatit za {PRICE} měsíčně
+        <SubscribeLink placement="dil-paywall" className="btn btn-accent gap-2.5 px-8 py-4 text-base">
+          <LockIcon size={16} /> Odemknout za {PRICE} měsíčně
         </SubscribeLink>
         <span className="text-sm text-on-dark-subtle">Platba i poslech přes Herohero.</span>
       </div>

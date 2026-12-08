@@ -35,23 +35,38 @@ function SplitTitle({ title }: { title: string }) {
 }
 
 function Spotlight({ latest, interview }: { latest: Episode; interview?: Episode }) {
+  // Fotka bez textu (z administrace) jde do pozadí. Obálka z aplikace má v sobě název, proto stojí vedle titulku jako čtverec.
+  const artwork = !latest.image && latest.cover;
   return (
     <div className="mb-6 flex flex-wrap gap-3 md:mb-10 md:gap-6">
       <Link
         href={`/dily/${latest.slug}`}
         className="on-dark relative flex min-h-[360px] min-w-0 flex-[999_1_640px] flex-col justify-end overflow-hidden bg-ink p-5 text-bg no-underline md:min-h-[480px] md:justify-between md:p-8"
       >
-        {(latest.image ?? latest.cover) && (
+        {latest.image && (
+          <>
+            <SiteImage
+              src={latest.image}
+              alt=""
+              fill
+              priority
+              sizes="(min-width: 1320px) 860px, 100vw"
+              className="object-cover"
+            />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(18,18,18,0.35)_0%,rgba(18,18,18,0.85)_70%)]" />
+          </>
+        )}
+        {artwork && (
           <SiteImage
-            src={(latest.image ?? latest.cover)!}
+            src={latest.cover!}
             alt=""
-            fill
+            width={600}
+            height={600}
             priority
-            sizes="(min-width: 1320px) 860px, 100vw"
-            className="object-cover"
+            sizes="(min-width: 768px) 300px, 140px"
+            className="relative mb-auto ml-auto block w-[140px] md:absolute md:right-8 md:top-1/2 md:mb-0 md:w-[clamp(220px,24vw,320px)] md:-translate-y-1/2"
           />
         )}
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(18,18,18,0.35)_0%,rgba(18,18,18,0.85)_70%)]" />
         <div className="relative flex items-center justify-between gap-4">
           <span className="bg-bg px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[1.5px] text-ink md:px-3 md:py-1.5 md:text-[13px]">
             Nový díl · {shortDate(latest.date)}
@@ -60,12 +75,19 @@ function Spotlight({ latest, interview }: { latest: Episode; interview?: Episode
               · {latest.series} {latest.label}
             </span>
           </span>
-          <span className="display hidden text-[28px] leading-[1.16] md:inline">
+          <span className={`display hidden text-[28px] leading-[1.16] ${artwork ? "" : "md:inline"}`}>
             {latest.series} {latest.label}
           </span>
         </div>
         <div className="relative mt-3 md:mt-0">
-          <h3 className="display m-0 max-w-[760px] text-[32px] leading-[1.16] md:text-[clamp(40px,4.5vw,64px)] md:leading-[1.16]">
+          {artwork && (
+            <p className="display m-0 mb-2 hidden text-[28px] leading-[1.16] text-accent md:block">
+              {latest.series} {latest.label}
+            </p>
+          )}
+          <h3
+            className={`display m-0 ${artwork ? "md:max-w-[calc(100%-clamp(220px,24vw,320px)-32px)]" : ""} max-w-[760px] text-[32px] leading-[1.16] md:text-[clamp(40px,4.5vw,64px)] md:leading-[1.16]`}
+          >
             <SplitTitle title={latest.title} />
           </h3>
           <div className="mt-3 flex items-center gap-4 md:mt-6">
