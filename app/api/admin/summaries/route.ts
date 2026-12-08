@@ -34,12 +34,15 @@ export async function POST(request: Request) {
     transcript?: unknown;
     model?: string;
   } | null;
-  const summary = Array.isArray(body?.summary)
-    ? body.summary
-        .map((s) => String(s).trim())
-        .filter(Boolean)
-        .slice(0, 8)
-    : [];
+  // Body: { start (sekundy od začátku dílu), label } nebo jen text.
+  const summary = (Array.isArray(body?.summary) ? body.summary : [])
+    .map((p) => {
+      const o = (typeof p === "object" && p ? p : { label: p }) as { start?: unknown; label?: unknown };
+      const start = typeof o.start === "number" && o.start >= 0 ? Math.round(o.start) : null;
+      return { start, label: String(o.label ?? "").trim() };
+    })
+    .filter((p) => p.label)
+    .slice(0, 8);
   if (!body?.guid || summary.length < 2) return Response.json({ error: "Chybí guid nebo aspoň 2 body." }, { status: 400 });
 
   const res = await db

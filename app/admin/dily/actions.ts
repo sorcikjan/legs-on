@@ -22,15 +22,22 @@ export async function saveEpisode(_: FormState, form: FormData): Promise<FormSta
   const status = intent === "hide" ? "withdrawn" : intent === "show" ? "published" : before.status;
   const chapters = textToChapters(String(form.get("chapters") ?? ""));
   // Jeden bod na řádek; odrážky a pomlčky na začátku se ignorují.
-  const summary = String(form.get("summary") ?? "")
-    .split(/\r?\n/)
-    .map((l) => l.replace(/^\s*[-–•*]\s*/, "").trim())
-    .filter(Boolean);
-  const guestIds = form.getAll("guest_ids").map(Number).filter((n) => n > 0);
+  const summary = textToChapters(
+    String(form.get("summary") ?? "")
+      .split(/\r?\n/)
+      .map((l) => l.replace(/^\s*[-–•*]\s*/, ""))
+      .join("\n"),
+  );
+  const guestIds = form
+    .getAll("guest_ids")
+    .map(Number)
+    .filter((n) => n > 0);
 
   await db.batch([
     db
-      .prepare("UPDATE episodes SET image_url = ?, chapters_json = ?, summary_json = ?, noindex = ?, status = ?, updated_at = ? WHERE guid = ?")
+      .prepare(
+        "UPDATE episodes SET image_url = ?, chapters_json = ?, summary_json = ?, noindex = ?, status = ?, updated_at = ? WHERE guid = ?",
+      )
       .bind(
         String(form.get("image_url") ?? "").trim() || null,
         chapters.length ? JSON.stringify(chapters) : null,
@@ -42,7 +49,9 @@ export async function saveEpisode(_: FormState, form: FormData): Promise<FormSta
       ),
     db.prepare("DELETE FROM episode_people WHERE episode_guid = ? AND role = 'guest'").bind(guid),
     ...guestIds.map((id, i) =>
-      db.prepare("INSERT INTO episode_people (episode_guid, person_id, role, position) VALUES (?, ?, 'guest', ?)").bind(guid, id, i),
+      db
+        .prepare("INSERT INTO episode_people (episode_guid, person_id, role, position) VALUES (?, ?, 'guest', ?)")
+        .bind(guid, id, i),
     ),
     audit(db, editor, "episode", before.slug, intent === "save" ? "update" : intent, { status, guests: guestIds }),
   ]);

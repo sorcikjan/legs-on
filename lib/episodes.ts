@@ -50,7 +50,8 @@ export type Episode = {
   chapters: Chapter[];
   transcript: TranscriptLine[];
   /** „V tomto díle uslyšíte“: body schválené v administraci. */
-  summary: string[];
+  /** Body „V tomto díle uslyšíte“ s časem, kdy téma v dílu začne (starší body jsou bez času). */
+  summary: Chapter[];
   noindex?: boolean;
 };
 
@@ -87,9 +88,13 @@ export function normalizeEpisode(input: EpisodeInput): Episode {
   const guest = (input.guest ?? parsed.guest) || undefined;
 
   const label = episodeLabel(series, num);
-  const name = slugify(guest ?? title).split("-").slice(0, 6).join("-");
+  const name = slugify(guest ?? title)
+    .split("-")
+    .slice(0, 6)
+    .join("-");
   let slug: string;
-  if (series === "Espresso") slug = num ? `espresso-${String(num).padStart(3, "0")}` : `espresso-${input.date.slice(0, 4)}-${name}`;
+  if (series === "Espresso")
+    slug = num ? `espresso-${String(num).padStart(3, "0")}` : `espresso-${input.date.slice(0, 4)}-${name}`;
   else if (series === "Příběhy") slug = `pribehy-pelotonu-${num}`;
   else if (num) slug = `${num}-${name}`;
   else slug = slugify(title).split("-").slice(0, 8).join("-");
@@ -177,7 +182,7 @@ function rowToEpisode(r: EpisodeRow): Episode {
     description: r.description ?? "[Popis dílu chybí v RSS feedu.]",
     chapters: r.chapters_json ? JSON.parse(r.chapters_json) : [],
     transcript: [],
-    summary: r.summary_json ? JSON.parse(r.summary_json) : [],
+    summary: parseSummary(r.summary_json),
     noindex: r.noindex === 1,
   };
 }
@@ -227,4 +232,12 @@ export function playable(e: Episode): PlayableEpisode {
 
 export function episodeTag(e: Pick<Episode, "series" | "label">) {
   return `${e.series} ${e.label}`.trim();
+}
+
+/** summary_json: pole bodů `{ start, label }`, starší záznamy jen pole textů. */
+export function parseSummary(json: string | null): Chapter[] {
+  if (!json) return [];
+  return (JSON.parse(json) as (string | Chapter)[]).map((p) =>
+    typeof p === "string" ? { start: null, label: p } : { start: typeof p.start === "number" ? p.start : null, label: p.label },
+  );
 }

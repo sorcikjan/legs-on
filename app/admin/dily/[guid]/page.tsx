@@ -6,6 +6,7 @@ import { chaptersToText } from "@/lib/admin/chapters";
 import { EpisodePhotoField } from "@/components/admin/EpisodePhotoField";
 import { getAdminEpisode, guestOptions, seriesLabel } from "@/lib/admin/episodes";
 import { mediaOptions } from "@/lib/admin/media";
+import { parseSummary } from "@/lib/episodes";
 import { pragueDateTime } from "@/lib/time";
 import { saveEpisode } from "../actions";
 
@@ -50,14 +51,9 @@ export default async function AdminEpisode({ params, searchParams }: PageProps<"
           </div>
           <Field
             label="V tomto díle uslyšíte"
-            hint="Body připraví AI sama z prvních 30 minut dílu (do druhého dne po vydání). Můžeš je přepsat: jeden bod na řádek, 3–6 bodů. Pod nimi se na webu sama ukáže upoutávka na plnou verzi."
+            hint="Body připraví AI sama z prvních 30 minut dílu (do druhého dne po vydání). Můžeš je přepsat: jeden bod na řádek, 3–6 bodů, na začátku čas, kdy téma začne (např. „4:12 Proč organizátoři sázejí na sníh“). Kliknutím na bod se díl na webu pustí od toho času."
           >
-            <textarea
-              name="summary"
-              rows={6}
-              defaultValue={(e.summary_json ? (JSON.parse(e.summary_json) as string[]) : []).join("\n")}
-              className={input}
-            />
+            <textarea name="summary" rows={6} defaultValue={chaptersToText(parseSummary(e.summary_json))} className={input} />
           </Field>
           <Field
             label="Kapitoly"

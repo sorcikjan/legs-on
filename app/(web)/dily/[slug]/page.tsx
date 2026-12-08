@@ -9,14 +9,14 @@ import { PreviewBar } from "@/components/PreviewBar";
 import { ShareButtons } from "@/components/Interactive";
 import { redirectOrNotFound } from "@/lib/redirects";
 import { JsonLd } from "@/components/JsonLd";
-import { Chapters, EpisodePlayer } from "@/components/player/EpisodePlayer";
+import { Chapters, EpisodePlayer, SummaryBox } from "@/components/player/EpisodePlayer";
 import { SubscribeLink } from "@/components/TrackedLink";
 import { getGuest } from "@/lib/content";
 import { episodeTag, getEpisode, getEpisodes, playable, type Episode, type Series } from "@/lib/episodes";
 import { longDate } from "@/lib/format";
 import { podcastEpisodeLd } from "@/lib/jsonld";
 import { BrandIcon } from "@/components/BrandIcon";
-import { FREE_PREVIEW_MIN, PLATFORMS, PRICE, SUBSCRIPTION_PITCH } from "@/lib/site";
+import { PLATFORMS, PRICE, SUBSCRIPTION_PITCH } from "@/lib/site";
 
 /**
  * Stránka dílu vede k předplatnému: na platformách je zdarma jen ukázka, celý díl je na Herohero.
@@ -196,40 +196,10 @@ export default async function EpisodePage({ params }: PageProps<"/dily/[slug]">)
         </div>
       </section>
 
-      {/* Highlight stránky: body „V tomto díle uslyšíte“ (AI z ukázky, upravitelné v administraci) a zamčená karta navíc. */}
-      {episode.summary.length > 0 && (
-        <section className="wrap pt-14 md:pt-[88px]">
-          <p className="eyebrow m-0 text-muted">Prvních {FREE_PREVIEW_MIN} minut v kostce</p>
-          <h2 className="display m-0 mt-2 text-[44px] leading-[1.1] md:text-[clamp(56px,6vw,88px)]">V tomto díle uslyšíte</h2>
-          <ol className="m-0 mt-8 grid list-none gap-3 p-0 sm:grid-cols-2 md:gap-4 lg:grid-cols-3">
-            {episode.summary.map((point, i) => (
-              <li key={point} className="flex min-h-[180px] flex-col justify-between gap-6 bg-accent p-6 md:min-h-[220px] md:p-7">
-                <span className="display text-[56px] leading-none md:text-[72px]">{String(i + 1).padStart(2, "0")}</span>
-                <span className="text-[19px] font-semibold leading-[1.3] md:text-[22px]">{point}</span>
-              </li>
-            ))}
-            <li>
-              <a
-                href="#predplatne"
-                className="on-dark group flex h-full min-h-[180px] flex-col justify-between gap-6 bg-ink p-6 text-bg no-underline md:min-h-[220px] md:p-7"
-              >
-                <span className="flex size-14 items-center justify-center rounded-full bg-accent text-ink md:size-16">
-                  <LockIcon size={24} />
-                </span>
-                <span>
-                  <span className="block text-[19px] font-semibold leading-[1.3] md:text-[22px]">
-                    A další témata v plné verzi
-                  </span>
-                  <span className="mt-1.5 block text-on-dark-muted group-hover:text-accent">Celý díl pro předplatitele →</span>
-                </span>
-              </a>
-            </li>
-          </ol>
-        </section>
-      )}
-
       <section className="wrap flex flex-wrap gap-16 py-14 md:py-[88px]">
         <div className="flex min-w-0 flex-[999_1_640px] flex-col gap-14 md:gap-16">
+          {episode.summary.length > 0 && <SummaryBox episode={playable(episode)} points={episode.summary} />}
+
           <div>
             <h2 className="display m-0 mb-4 text-[40px] leading-[1.16] md:text-5xl">O dílu</h2>
             <p className="m-0 max-w-[720px] md:text-[19px]">{episode.description}</p>

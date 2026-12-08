@@ -1,6 +1,6 @@
 "use client";
 
-import { PauseIcon, PlayIcon } from "@/components/icons";
+import { LockIcon, PauseIcon, PlayIcon } from "@/components/icons";
 import { SubscribeLink } from "@/components/TrackedLink";
 import { clock } from "@/lib/format";
 import { usePlayer, type PlayableEpisode } from "./PlayerProvider";
@@ -83,5 +83,81 @@ export function Chapters({
         </button>
       ))}
     </div>
+  );
+}
+
+/**
+ * „V kostce“: body z ukázky (AI, upravitelné v administraci). Klik na bod pustí díl od toho místa,
+ * právě hrající téma se zvýrazní. Na konci zámek: zbytek dílu je pro předplatitele.
+ */
+export function SummaryBox({ episode, points }: { episode: PlayableEpisode; points: { start: number | null; label: string }[] }) {
+  const { play, toggle, isCurrent, playing, time } = usePlayer();
+  const current = isCurrent(episode.slug);
+  const activeIndex = current ? points.findLastIndex((p) => p.start !== null && p.start <= time) : -1;
+
+  return (
+    <section aria-labelledby="v-kostce" className="border-l-4 border-accent bg-bg-light px-5 py-6 md:px-8 md:py-7">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 id="v-kostce" className="display m-0 text-[32px] leading-[1.16] md:text-[40px]">
+          V tomto díle uslyšíte
+        </h2>
+        <p className="m-0 text-[13px] text-muted">✦ Shrnutí ukázky, připravila AI</p>
+      </div>
+      <ul className="m-0 mt-4 list-none p-0">
+        {points.map((p, i) => {
+          const active = i === activeIndex;
+          const body = (
+            <>
+              <span
+                className={`w-14 flex-none pt-px text-[14px] font-semibold tabular-nums ${active ? "text-ink" : "text-[#9A6236]"}`}
+              >
+                {p.start === null ? "•" : clock(p.start)}
+              </span>
+              <span className={active ? "font-semibold" : ""}>{p.label}</span>
+              {p.start !== null && (
+                <span
+                  aria-hidden="true"
+                  className={`ml-auto flex size-8 flex-none items-center justify-center rounded-full transition-colors ${
+                    active && playing ? "bg-accent text-ink" : "text-muted group-hover:bg-accent group-hover:text-ink"
+                  }`}
+                >
+                  {active && playing ? <PauseIcon size={12} /> : <PlayIcon size={12} />}
+                </span>
+              )}
+            </>
+          );
+          return (
+            <li key={i} className="border-b border-line last:border-0">
+              {p.start === null ? (
+                <div className="flex gap-3 py-3 md:text-[18px]">{body}</div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => (active && playing ? toggle(episode) : play(episode, p.start!))}
+                  aria-label={`Pustit od ${clock(p.start)}: ${p.label}`}
+                  className={`group flex w-full cursor-pointer items-start gap-3 md:items-center border-0 bg-transparent py-3 text-left font-sans text-[17px] text-ink md:text-[18px] ${
+                    active ? "" : "hover:text-ink"
+                  }`}
+                >
+                  {body}
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <a
+        href="#predplatne"
+        className="group mt-2 flex items-center gap-3 border-t border-ink pt-4 text-[15px] no-underline md:text-[17px]"
+      >
+        <span className="flex size-8 flex-none items-center justify-center rounded-full bg-ink text-accent">
+          <LockIcon size={14} />
+        </span>
+        <span>
+          <strong className="font-semibold">A další témata v plné verzi.</strong>{" "}
+          <span className="text-muted group-hover:text-ink group-hover:underline">Celý díl je pro předplatitele →</span>
+        </span>
+      </a>
+    </section>
   );
 }

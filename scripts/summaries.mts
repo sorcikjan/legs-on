@@ -3,7 +3,7 @@
  *
  * 1. Z webu si vezme díly bez shrnutí (GET /api/admin/summaries).
  * 2. Z audia vezme prvních 30 minut (= ukázka zdarma na platformách), ffmpeg je rozdělí na 10min kusy.
- * 3. OpenAI je přepíše do češtiny, Claude z přepisu udělá 4–6 bodů.
+ * 3. OpenAI (whisper-1) je přepíše i s časy, Claude z přepisu udělá 4–6 bodů s časem, kdy téma začne.
  * 4. Uloží body a přepis na web (POST /api/admin/summaries). Díl s ručním shrnutím se nepřepíše.
  *
  * Spuštění: node scripts/summaries.mts [limit]  (Node 23.6+, typy se jen odstraní)
@@ -80,12 +80,14 @@ async function cutPreview(url: string, dir: string): Promise<string[]> {
     .map((f) => path.join(dir, f));
 }
 
-async function transcribe(file: string, prompt: string): Promise<string> {
+/** Přepis jednoho kusu s časy úseků (whisper-1, verbose_json); časy posunuté o začátek kusu. */
+async function transcribe(file: string, offset: number, prompt: string): Promise<Segment[]> {
   const form = new FormData();
   form.set("file", new Blob([await readFile(file)], { type: "audio/mpeg" }), path.basename(file));
-  form.set("model", "gpt-4o-transcribe");
+  form.set("model", "whisper-1");
   form.set("language", "cs");
-  form.set("response_format", "json");
+  form.set("response_format", "verbose_json");
+  form.append("timestamp_granularities[]", "segment");
   form.set("prompt", prompt);
   for (let attempt = 1; ; attempt++) {
     const res = await fetch("https://api.openai.com/v1/audio/transcriptions", {
@@ -93,12 +95,17 @@ async function transcribe(file: string, prompt: string): Promise<string> {
       headers: { authorization: `Bearer ${OPENAI_KEY}` },
       body: form,
     });
-    if (res.ok) return ((await res.json()) as { text: string }).text.trim();
+    if (res.ok) {
+      const { segments = [] } = (await res.json()) as { segments?: { start: number; text: string }[] };
+      return segments.map((x) => ({ start: Math.round(offset + x.start), text: x.text.trim() })).filter((x) => x.text);
+    }
     if (attempt >= 3 || (res.status < 500 && res.status !== 429))
       throw new Error(`OpenAI: HTTP ${res.status} ${await res.text()}`);
     await new Promise((r) => setTimeout(r, attempt * 5000));
   }
 }
+
+const clock = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 
 const SYSTEM = `Píšeš krátká shrnutí dílů českého cyklistického podcastu LEGS:ON (Petr a Honza; formáty Rozhovor, Espresso o dění v pelotonu, Příběhy pelotonu, Speciál).
 Dostaneš přepis prvních zhruba 30 minut dílu. Na webu z něj bude seznam „V tomto díle uslyšíte“ a pod ním upoutávka, že další témata jsou v plné verzi pro předplatitele.
@@ -108,17 +115,29 @@ Napiš 4 až 6 bodů:
 - Začni rovnou tématem, ne frází typu „V díle se mluví o“, „Hosté probírají“ nebo „Dozvíte se“.
 - Buď konkrétní: jména jezdců, týmů, závodů, čísla, příhody. Nic si nedomýšlej, piš jen to, co v přepisu opravdu zazní.
 - Přepis je strojový a jména v něm můžou být zkomolená. Správný pravopis jmen ber z názvu a popisu dílu; když si jméno nejde ověřit, vynech ho.
-- Body seřaď podle toho, jak v dílu zazní.
+- Body seřaď podle toho, jak v dílu zazní. U každého bodu uveď start_s: čas v sekundách (podle značek [m:ss] v přepisu), kdy se o tématu začne mluvit. Posluchač na bod klikne a díl se pustí od toho místa, tak raději o pár sekund dřív než pozdě.
 - Nezmiňuj ukázku, předplatné, reklamu, partnery ani úvodní pozdravy.`;
 
 const SCHEMA = {
   type: "object",
-  properties: { points: { type: "array", items: { type: "string" } } },
+  properties: {
+    points: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { start_s: { type: "integer" }, text: { type: "string" } },
+        required: ["start_s", "text"],
+        additionalProperties: false,
+      },
+    },
+  },
   required: ["points"],
   additionalProperties: false,
 } as const;
 
-async function summarize(ep: Episode, transcript: string): Promise<string[]> {
+type Point = { start: number; label: string };
+
+async function summarize(ep: Episode, transcript: string, maxStart: number): Promise<Point[]> {
   const response = await anthropic.beta.messages.create({
     model: MODEL,
     max_tokens: 16000,
@@ -136,7 +155,10 @@ async function summarize(ep: Episode, transcript: string): Promise<string[]> {
   if (response.stop_reason === "refusal") throw new Error(`Claude odmítl (${response.stop_details?.category ?? "?"})`);
   if (response.stop_reason === "max_tokens") throw new Error("Claude: max_tokens");
   const text = response.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
-  const points = (JSON.parse(text) as { points: string[] }).points.map((p) => p.trim().replace(/\.$/, "")).filter(Boolean);
+  const points = (JSON.parse(text) as { points: { start_s: number; text: string }[] }).points
+    .map((p) => ({ start: Math.max(0, Math.min(maxStart, Math.round(p.start_s))), label: p.text.trim().replace(/\.$/, "") }))
+    .filter((p) => p.label)
+    .sort((a, b) => a.start - b.start);
   if (points.length < 2) throw new Error(`Claude vrátil ${points.length} bodů`);
   return points.slice(0, 6);
 }
@@ -148,9 +170,13 @@ async function processEpisode(ep: Episode) {
     if (!parts.length) throw new Error("ffmpeg nevytvořil žádné audio");
     // Kontext pro přepis: jména z názvu a popisu, ať je OpenAI napíše správně.
     const prompt = `Cyklistický podcast LEGS:ON. ${ep.title}. ${(ep.description ?? "").slice(0, 600)}`;
-    const texts = await Promise.all(parts.map((p) => transcribe(p, prompt)));
-    const transcript: Segment[] = texts.map((text, i) => ({ start: i * CHUNK_SECONDS, text }));
-    const summary = await summarize(ep, texts.join("\n\n"));
+    const transcript = (await Promise.all(parts.map((p, i) => transcribe(p, i * CHUNK_SECONDS, prompt)))).flat();
+    if (!transcript.length) throw new Error("přepis je prázdný");
+    const summary = await summarize(
+      ep,
+      transcript.map((x) => `[${clock(x.start)}] ${x.text}`).join("\n"),
+      transcript[transcript.length - 1].start,
+    );
     const saved = await api("/api/admin/summaries", {
       method: "POST",
       body: JSON.stringify({ guid: ep.guid, summary, transcript, model: MODEL }),
