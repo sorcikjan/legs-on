@@ -16,7 +16,7 @@ import { episodeTag, getEpisode, getEpisodes, playable, type Episode, type Serie
 import { longDate } from "@/lib/format";
 import { podcastEpisodeLd } from "@/lib/jsonld";
 import { BrandIcon } from "@/components/BrandIcon";
-import { PLATFORMS, PRICE, SUBSCRIPTION_PITCH } from "@/lib/site";
+import { FREE_PREVIEW_MIN, PLATFORMS, PRICE, SUBSCRIPTION_PITCH } from "@/lib/site";
 
 /**
  * Stránka dílu vede k předplatnému: na platformách je zdarma jen ukázka, celý díl je na Herohero.
@@ -196,39 +196,44 @@ export default async function EpisodePage({ params }: PageProps<"/dily/[slug]">)
         </div>
       </section>
 
+      {/* Highlight stránky: body „V tomto díle uslyšíte“ (AI z ukázky, upravitelné v administraci) a zamčená karta navíc. */}
+      {episode.summary.length > 0 && (
+        <section className="wrap pt-14 md:pt-[88px]">
+          <p className="eyebrow m-0 text-muted">Prvních {FREE_PREVIEW_MIN} minut v kostce</p>
+          <h2 className="display m-0 mt-2 text-[44px] leading-[1.1] md:text-[clamp(56px,6vw,88px)]">V tomto díle uslyšíte</h2>
+          <ol className="m-0 mt-8 grid list-none gap-3 p-0 sm:grid-cols-2 md:gap-4 lg:grid-cols-3">
+            {episode.summary.map((point, i) => (
+              <li key={point} className="flex min-h-[180px] flex-col justify-between gap-6 bg-accent p-6 md:min-h-[220px] md:p-7">
+                <span className="display text-[56px] leading-none md:text-[72px]">{String(i + 1).padStart(2, "0")}</span>
+                <span className="text-[19px] font-semibold leading-[1.3] md:text-[22px]">{point}</span>
+              </li>
+            ))}
+            <li>
+              <a
+                href="#predplatne"
+                className="on-dark group flex h-full min-h-[180px] flex-col justify-between gap-6 bg-ink p-6 text-bg no-underline md:min-h-[220px] md:p-7"
+              >
+                <span className="flex size-14 items-center justify-center rounded-full bg-accent text-ink md:size-16">
+                  <LockIcon size={24} />
+                </span>
+                <span>
+                  <span className="block text-[19px] font-semibold leading-[1.3] md:text-[22px]">
+                    A další témata v plné verzi
+                  </span>
+                  <span className="mt-1.5 block text-on-dark-muted group-hover:text-accent">Celý díl pro předplatitele →</span>
+                </span>
+              </a>
+            </li>
+          </ol>
+        </section>
+      )}
+
       <section className="wrap flex flex-wrap gap-16 py-14 md:py-[88px]">
         <div className="flex min-w-0 flex-[999_1_640px] flex-col gap-14 md:gap-16">
           <div>
             <h2 className="display m-0 mb-4 text-[40px] leading-[1.16] md:text-5xl">O dílu</h2>
             <p className="m-0 max-w-[720px] md:text-[19px]">{episode.description}</p>
           </div>
-
-          {episode.summary.length > 0 && (
-            <div>
-              <h2 className="display m-0 mb-5 text-[40px] leading-[1.16] md:text-5xl">V tomto díle uslyšíte</h2>
-              <ul className="m-0 flex max-w-[720px] list-none flex-col gap-3 p-0 md:text-[19px]">
-                {episode.summary.map((point) => (
-                  <li key={point} className="flex gap-3.5">
-                    <span aria-hidden="true" className="mt-[0.55em] size-2 flex-none bg-accent" />
-                    {point}
-                  </li>
-                ))}
-              </ul>
-              {/* Body jsou z ukázky zdarma (prvních ~30 min); zbytek dílu je za předplatným. */}
-              <a
-                href="#predplatne"
-                className="group mt-5 flex max-w-[720px] items-center gap-3.5 border-t border-line pt-5 no-underline md:text-[19px]"
-              >
-                <span className="flex size-9 flex-none items-center justify-center rounded-full bg-ink text-accent">
-                  <LockIcon size={16} />
-                </span>
-                <span>
-                  <strong className="font-semibold">A další témata v plné verzi.</strong>{" "}
-                  <span className="text-muted group-hover:text-ink group-hover:underline">Celý díl je pro předplatitele →</span>
-                </span>
-              </a>
-            </div>
-          )}
 
           {episode.chapters.length > 0 && (
             <div>
