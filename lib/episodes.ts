@@ -49,7 +49,7 @@ export type Episode = {
   description: string;
   chapters: Chapter[];
   transcript: TranscriptLine[];
-  /** „V tomto díle probíráme“: body schválené v administraci. */
+  /** „V tomto díle uslyšíte“: body schválené v administraci. */
   summary: string[];
   noindex?: boolean;
 };

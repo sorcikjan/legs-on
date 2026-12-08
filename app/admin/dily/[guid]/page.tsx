@@ -38,8 +38,8 @@ export default async function AdminEpisode({ params, searchParams }: PageProps<"
             <p className="m-0 mt-2 text-[13px] text-muted">Adresa /dily/{e.slug} · název a popis se mění na Spotify, web je převezme sám.</p>
           </div>
           <Field
-            label="V tomto díle probíráme"
-            hint="Jeden bod na řádek, 3–6 bodů. Na webu se zobrazí po uložení; má vést k předplatnému, ne prozradit celý díl."
+            label="V tomto díle uslyšíte"
+            hint="Body připraví AI sama z prvních 30 minut dílu (do druhého dne po vydání). Můžeš je přepsat: jeden bod na řádek, 3–6 bodů. Pod nimi se na webu sama ukáže upoutávka na plnou verzi."
           >
             <textarea
               name="summary"

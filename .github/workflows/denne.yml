@@ -1,0 +1,43 @@
+# Denně: nové díly z RSS na web a k nim AI shrnutí „V tomto díle uslyšíte“.
+# Ručně (Actions → Denně → Run workflow) jde spustit s vyšším limitem, třeba 200 pro zpětné doplnění celého archivu.
+name: Denně
+
+on:
+  schedule:
+    - cron: "15 5 * * *" # 6:15 / 7:15 v Praze, Espresso vychází v noci na pátek
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Kolik dílů bez shrnutí zpracovat"
+        default: "10"
+
+concurrency: denne
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      SITE_URL: ${{ vars.SITE_URL || 'https://legs-on.sorcikjan.workers.dev' }}
+      ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+    steps:
+      - name: Synchronizace dílů z RSS
+        run: |
+          curl -fsS -X POST -H "Authorization: Bearer $ADMIN_TOKEN" "$SITE_URL/api/admin/sync" \
+            | node -e 'const r=JSON.parse(require("fs").readFileSync(0));const e=r.episodes;console.log("nové:",e.inserted.length,"změněné:",e.updated.length);if(e.slugMismatches?.length){console.error("slugMismatches:",JSON.stringify(e.slugMismatches));process.exit(1)}'
+
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: ffmpeg
+        run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+
+      - name: AI shrnutí dílů
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          LIMIT: ${{ inputs.limit || '10' }}
+        run: node scripts/summaries.mts

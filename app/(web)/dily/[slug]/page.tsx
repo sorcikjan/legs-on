@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/bits";
 import { CtaBand } from "@/components/CtaBand";
 import { EpisodeList } from "@/components/EpisodeRow";
+import { LockIcon } from "@/components/icons";
 import { ShareButtons } from "@/components/Interactive";
 import { redirectOrNotFound } from "@/lib/redirects";
 import { JsonLd } from "@/components/JsonLd";
@@ -22,7 +23,7 @@ import { PLATFORMS, PRICE, SUBSCRIPTION_PITCH } from "@/lib/site";
  */
 function Paywall({ episode }: { episode: Episode }) {
   return (
-    <div className="on-dark flex flex-col gap-5 bg-ink p-7 text-bg md:p-10">
+    <div id="predplatne" className="on-dark flex scroll-mt-6 flex-col gap-5 bg-ink p-7 text-bg md:p-10">
       <p className="eyebrow m-0 text-[13px] tracking-[2px] text-accent">Celý díl s předplatným</p>
       <p className="display m-0 text-[40px] leading-[1.16] md:text-[56px]">
         {episode.series === "Espresso" ? "Dopij celé Espresso." : "Doposlouchej celý rozhovor."}
@@ -197,7 +198,7 @@ export default async function EpisodePage({ params }: PageProps<"/dily/[slug]">)
 
           {episode.summary.length > 0 && (
             <div>
-              <h2 className="display m-0 mb-5 text-[40px] leading-[1.16] md:text-5xl">V tomto díle probíráme</h2>
+              <h2 className="display m-0 mb-5 text-[40px] leading-[1.16] md:text-5xl">V tomto díle uslyšíte</h2>
               <ul className="m-0 flex max-w-[720px] list-none flex-col gap-3 p-0 md:text-[19px]">
                 {episode.summary.map((point) => (
                   <li key={point} className="flex gap-3.5">
@@ -206,6 +207,19 @@ export default async function EpisodePage({ params }: PageProps<"/dily/[slug]">)
                   </li>
                 ))}
               </ul>
+              {/* Body jsou z ukázky zdarma (prvních ~30 min); zbytek dílu je za předplatným. */}
+              <a
+                href="#predplatne"
+                className="group mt-5 flex max-w-[720px] items-center gap-3.5 border-t border-line pt-5 no-underline md:text-[19px]"
+              >
+                <span className="flex size-9 flex-none items-center justify-center rounded-full bg-ink text-accent">
+                  <LockIcon size={16} />
+                </span>
+                <span>
+                  <strong className="font-semibold">A další témata v plné verzi.</strong>{" "}
+                  <span className="text-muted group-hover:text-ink group-hover:underline">Celý díl je pro předplatitele →</span>
+                </span>
+              </a>
             </div>
           )}
 
@@ -223,7 +237,13 @@ export default async function EpisodePage({ params }: PageProps<"/dily/[slug]">)
           {guest && (
             <Link href={`/hoste/${guest.slug}`} className="flex items-center gap-5 bg-bg-light p-6 no-underline">
               {guest.photo && (
-                <SiteImage src={guest.photo} alt="" width={176} height={208} className="block h-[104px] w-[88px] flex-none object-cover object-top" />
+                <SiteImage
+                  src={guest.photo}
+                  alt=""
+                  width={176}
+                  height={208}
+                  className="block h-[104px] w-[88px] flex-none object-cover object-top"
+                />
               )}
               <div>
                 <p className="eyebrow m-0 text-xs text-muted">Host</p>

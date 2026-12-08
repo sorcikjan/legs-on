@@ -9,7 +9,7 @@ import { requireEditor } from "@/lib/editor";
 
 /**
  * Díl: název, popis, audio a datum jdou z RSS (mění se na Spotify). Tady se doplňuje jen to, co v RSS není:
- * hosté, kapitoly, shrnutí „V tomto díle probíráme“, fotka bez textu, skrytí. Synchronizace tato pole nikdy nepřepisuje.
+ * hosté, kapitoly, shrnutí „V tomto díle uslyšíte“, fotka bez textu, skrytí. Synchronizace tato pole nikdy nepřepisuje.
  */
 export async function saveEpisode(_: FormState, form: FormData): Promise<FormState> {
   const editor = await requireEditor();
