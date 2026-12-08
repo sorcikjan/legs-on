@@ -12,6 +12,7 @@ import { getArticle, getArticles, getGuests, topicSlug, type Block } from "@/lib
 import { findEpisodeRef, getEpisodes, playable, type Episode } from "@/lib/episodes";
 import { longDate } from "@/lib/format";
 import { articleLd } from "@/lib/jsonld";
+import { getUsableMedia, mediaUrl, type MediaRow } from "@/lib/media";
 
 /** Obsah je v D1: build ho nevidí, stránka se vyrenderuje při první návštěvě a drží v cache do revalidace. */
 export function generateStaticParams() {
@@ -72,7 +73,31 @@ function SubscribeBox() {
   );
 }
 
-function Body({ blocks, episode }: { blocks: Block[]; episode?: Episode }) {
+function Figure({ m, caption, sizes, className = "" }: { m: MediaRow; caption?: string; sizes: string; className?: string }) {
+  const text = caption ?? m.caption ?? undefined;
+  return (
+    // Fotka na výšku by přes celou šířku textu zabrala několik obrazovek.
+    <figure className={`m-0 ${m.height > m.width ? "mx-auto max-w-[440px]" : ""} ${className}`}>
+      <SiteImage
+        src={mediaUrl(m)}
+        alt={m.alt ?? text ?? ""}
+        width={m.width}
+        height={m.height}
+        sizes={sizes}
+        className="block h-auto w-full bg-bg-muted"
+      />
+      {(text || m.credit) && (
+        <figcaption className="mt-2 text-[14px] leading-[1.5] text-muted">
+          {text}
+          {text && m.credit && " · "}
+          {m.credit}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
+function Body({ blocks, episode, media }: { blocks: Block[]; episode?: Episode; media: Map<number, MediaRow> }) {
   return (
     <div className="prose-article">
       {blocks.map((b, i) => {
@@ -90,6 +115,35 @@ function Body({ blocks, episode }: { blocks: Block[]; episode?: Episode }) {
             return episode ? <ArticlePlayer key={i} episode={episode} /> : null;
           case "subscribe":
             return <SubscribeBox key={i} />;
+          case "image": {
+            const m = media.get(b.id);
+            return m ? (
+              <Figure key={i} m={m} caption={b.caption} sizes="(min-width: 768px) 720px, 100vw" className="my-10" />
+            ) : null;
+          }
+          case "gallery": {
+            const items = b.ids.map((id) => media.get(id)).filter((m): m is MediaRow => !!m);
+            if (!items.length) return null;
+            return (
+              <div
+                key={i}
+                className={`my-10 grid gap-3 ${items.length === 1 ? "" : "grid-cols-2"} ${items.length >= 3 ? "md:grid-cols-3" : ""}`}
+              >
+                {items.map((m) => (
+                  <a key={m.id} href={mediaUrl(m)} target="_blank" rel="noopener" className="group block">
+                    <SiteImage
+                      src={mediaUrl(m, { ar: "1:1" })}
+                      alt={m.alt ?? m.caption ?? ""}
+                      width={600}
+                      height={600}
+                      sizes="(min-width: 768px) 240px, 50vw"
+                      className="block aspect-square h-auto w-full bg-bg-muted object-cover"
+                    />
+                  </a>
+                ))}
+              </div>
+            );
+          }
           default:
             return (
               <p key={i} className={`m-0 ${b.text.startsWith("[") ? "placeholder" : ""}`}>
@@ -107,7 +161,8 @@ export default async function ArticlePage({ params }: PageProps<"/clanky/[slug]"
   const [article, articles, guests, episodes] = await Promise.all([getArticle(slug), getArticles(), getGuests(), getEpisodes()]);
   if (!article) return redirectOrNotFound(`/clanky/${slug}`);
 
-  const episode = await findEpisodeRef(article.episode);
+  const mediaIds = article.blocks.flatMap((b) => (b.type === "image" ? [b.id] : b.type === "gallery" ? b.ids : []));
+  const [episode, media] = await Promise.all([findEpisodeRef(article.episode), getUsableMedia(mediaIds)]);
   const articleGuests = guests.filter((g) => article.guests.includes(g.slug));
   const guest = articleGuests[0];
   const related = withSource(
@@ -157,12 +212,18 @@ export default async function ArticlePage({ params }: PageProps<"/clanky/[slug]"
           )}
 
           <div className="mx-auto max-w-[720px] px-4 pt-10 md:px-8 md:pt-14">
-            <Body blocks={article.blocks} episode={episode} />
+            <Body blocks={article.blocks} episode={episode} media={media} />
 
             {episode && (
               <div className="mt-14 flex flex-wrap items-center gap-6 border-t border-line pt-8">
                 {guest?.photo && (
-                  <SiteImage src={guest.photo} alt="" width={192} height={224} className="block h-28 w-24 flex-none object-cover object-top" />
+                  <SiteImage
+                    src={guest.photo}
+                    alt=""
+                    width={192}
+                    height={224}
+                    className="block h-28 w-24 flex-none object-cover object-top"
+                  />
                 )}
                 <div className="min-w-0 flex-[1_1_300px] leading-normal">
                   <p className="m-0 text-[13px] text-muted">Slyšeli jste už díl…?</p>
@@ -179,7 +240,10 @@ export default async function ArticlePage({ params }: PageProps<"/clanky/[slug]"
                       Pustit díl
                     </TrackedLink>
                     {guest && (
-                      <Link href={`/hoste/${guest.slug}`} className="btn btn-outline border px-[17px] py-[11px] text-sm font-medium normal-case tracking-normal">
+                      <Link
+                        href={`/hoste/${guest.slug}`}
+                        className="btn btn-outline border px-[17px] py-[11px] text-sm font-medium normal-case tracking-normal"
+                      >
                         Profil hosta
                       </Link>
                     )}

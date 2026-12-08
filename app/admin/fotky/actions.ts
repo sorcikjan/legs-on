@@ -7,6 +7,7 @@ import { adminDb, audit, nowIso, revalidateWeb } from "@/lib/admin/db";
 import { requireEditor } from "@/lib/editor";
 import { ACCEPTED, extFor, LICENSES } from "@/lib/media";
 import { pragueLocalToIso } from "@/lib/time";
+import { getMedia, toOption, type MediaOption } from "@/lib/admin/media";
 
 const MAX_BYTES = 15 * 1024 * 1024;
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -17,8 +18,8 @@ const unit = (v: string) => {
   return v !== "" && Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : null;
 };
 
-export async function uploadMedia(_: FormState, form: FormData): Promise<FormState> {
-  const editor = await requireEditor();
+/** Uloží nahraný soubor do R2 a řádek do tabulky media. Vrací chybu, nebo id. */
+async function storeUpload(form: FormData, editor: string, licenseValue: string): Promise<{ error: string } | { id: number }> {
   const file = form.get("file");
   if (!(file instanceof File) || file.size === 0) return { error: "Vyber fotku." };
   if (!ACCEPTED.includes(file.type)) return { error: "Jen JPG, PNG, WebP nebo AVIF." };
@@ -38,10 +39,39 @@ export async function uploadMedia(_: FormState, form: FormData): Promise<FormSta
       `INSERT INTO media (r2_key, mime, width, height, bytes, alt, caption, credit, license)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
     )
-    .bind(key, file.type, info.width, info.height, file.size, orNull(text(form, "alt")), orNull(text(form, "caption")), orNull(text(form, "credit")), license(text(form, "license")))
+    .bind(
+      key,
+      file.type,
+      info.width,
+      info.height,
+      file.size,
+      orNull(text(form, "alt")),
+      orNull(text(form, "caption")),
+      orNull(text(form, "credit")),
+      licenseValue,
+    )
     .first<{ id: number }>();
   await audit(db, editor, "media", row!.id, "create", { key, name: file.name }).run();
-  redirect(`/admin/fotky/${row!.id}?ok=create`);
+  return { id: row!.id };
+}
+
+export async function uploadMedia(_: FormState, form: FormData): Promise<FormState> {
+  const editor = await requireEditor();
+  const res = await storeUpload(form, editor, license(text(form, "license")));
+  if ("error" in res) return res;
+  redirect(`/admin/fotky/${res.id}?ok=create`);
+}
+
+/** Nahrání přímo z článku (výběr fotek): licence je povinná, aby fotka šla hned použít. */
+export async function uploadMediaInline(form: FormData): Promise<{ error: string } | { media: MediaOption }> {
+  const editor = await requireEditor();
+  const lic = text(form, "license");
+  if (!(lic in LICENSES) || lic === "unknown") return { error: "Vyber licenci. Fotku bez licence web neukáže." };
+  if (!text(form, "alt")) return { error: "Napiš, co je na fotce (pro nevidomé a Google)." };
+  const res = await storeUpload(form, editor, lic);
+  if ("error" in res) return res;
+  const row = await getMedia(res.id);
+  return { media: toOption(row!) };
 }
 
 export async function saveMedia(_: FormState, form: FormData): Promise<FormState> {

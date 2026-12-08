@@ -5,7 +5,8 @@ import { pragueDay } from "@/lib/rss";
 
 /**
  * Články a hosté jsou v D1. Text článku je Markdown: odstavce, `## nadpisy`,
- * citace `> text` + `> — autor` a značky `::prehravac` a `::predplatne`.
+ * citace `> text` + `> — autor` a značky `::prehravac`, `::predplatne`, `::foto 12 | popisek` a `::galerie 12 13 14`
+ * (čísla = id fotky v knihovně).
  * Původní Markdown soubory s frontmatterem (`content/`) se do D1 jednorázově importují (lib/sync.ts).
  */
 
@@ -24,7 +25,11 @@ export function parseFile(source: string): { data: Frontmatter; body: string } {
     const key = line.slice(0, i).trim();
     const value = line.slice(i + 1).trim();
     data[key] = LIST_KEYS.has(key)
-      ? value.slice(1, -1).split(",").map((v) => v.trim()).filter(Boolean)
+      ? value
+          .slice(1, -1)
+          .split(",")
+          .map((v) => v.trim())
+          .filter(Boolean)
       : value;
   }
   return { data, body: match[2].trim() };
@@ -35,7 +40,9 @@ export type Block =
   | { type: "h2"; text: string }
   | { type: "quote"; text: string; author?: string }
   | { type: "player" }
-  | { type: "subscribe" };
+  | { type: "subscribe" }
+  | { type: "image"; id: number; caption?: string }
+  | { type: "gallery"; ids: number[] };
 
 export function parseBody(body: string): Block[] {
   return body
@@ -45,6 +52,10 @@ export function parseBody(body: string): Block[] {
     .map((chunk): Block => {
       if (chunk === "::prehravac") return { type: "player" };
       if (chunk === "::predplatne") return { type: "subscribe" };
+      const foto = chunk.match(/^::foto\s+(\d+)\s*(?:\|\s*(.+))?$/);
+      if (foto) return { type: "image", id: Number(foto[1]), caption: foto[2]?.trim() || undefined };
+      const galerie = chunk.match(/^::galerie((?:\s+\d+)+)\s*$/);
+      if (galerie) return { type: "gallery", ids: galerie[1].trim().split(/\s+/).map(Number) };
       if (chunk.startsWith("## ")) return { type: "h2", text: chunk.slice(3) };
       if (chunk.startsWith(">")) {
         const lines = chunk.split("\n").map((l) => l.replace(/^>\s?/, ""));

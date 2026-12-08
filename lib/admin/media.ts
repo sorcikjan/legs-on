@@ -7,9 +7,20 @@ export async function listMedia() {
   return results;
 }
 
-/** Nabídka do polí „Fotka“: jen fotky, které se smějí použít. */
+export type MediaOption = { id: number; url: string; thumb: string; label: string; alt: string; credit: string };
+
+export const toOption = (m: MediaRow): MediaOption => ({
+  id: m.id,
+  url: mediaUrl(m),
+  thumb: mediaUrl(m, { w: 320, ar: "1:1" }),
+  label: m.caption || m.alt || `Fotka ${m.id}`,
+  alt: m.alt ?? "",
+  credit: m.credit ?? "",
+});
+
+/** Nabídka do polí „Fotka“ a výběru fotek: jen fotky, které se smějí použít. */
 export async function mediaOptions() {
-  return (await listMedia()).filter(isUsable).map((m) => ({ url: mediaUrl(m), label: m.caption || m.alt || `Fotka ${m.id}` }));
+  return (await listMedia()).filter(isUsable).map(toOption);
 }
 
 export async function getMedia(id: number) {

@@ -29,20 +29,18 @@ export type MediaRow = {
   created_at: string;
 };
 
-export const LICENSES: Record<string, string> = {
-  own: "Vlastní fotka",
-  permission: "Se svolením autora",
-  cc: "Creative Commons",
-  agency: "Agentura (placená licence)",
-  unknown: "Neznámá – nepoužívat",
-};
+export { LICENSES } from "@/lib/media-licenses";
 
 const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" };
 export const ACCEPTED = Object.keys(EXT);
 export const extFor = (mime: string) => EXT[mime] ?? "jpg";
 
 export function mediaUrl(m: Pick<MediaRow, "id" | "mime" | "caption" | "alt">, opts?: { w?: number; ar?: string }) {
-  const name = slugify(m.caption || m.alt || "foto").split("-").slice(0, 6).join("-") || "foto";
+  const name =
+    slugify(m.caption || m.alt || "foto")
+      .split("-")
+      .slice(0, 6)
+      .join("-") || "foto";
   const q = new URLSearchParams();
   if (opts?.w) q.set("w", String(opts.w));
   if (opts?.ar) q.set("ar", opts.ar);
@@ -58,4 +56,18 @@ export function isUsable(m: Pick<MediaRow, "web_allowed" | "deleted_at" | "licen
 export async function mediaBucket(): Promise<R2Bucket> {
   const { env } = await getCloudflareContext({ async: true });
   return env.MEDIA as unknown as R2Bucket;
+}
+
+/** Fotky do textu článku podle id; vrací jen ty, které se smějí ukázat. */
+export async function getUsableMedia(ids: number[]): Promise<Map<number, MediaRow>> {
+  const unique = [...new Set(ids)].filter((n) => Number.isInteger(n) && n > 0);
+  if (!unique.length) return new Map();
+  const { getDb } = await import("@/lib/db");
+  const db = await getDb();
+  if (!db) return new Map();
+  const { results } = await db
+    .prepare(`SELECT * FROM media WHERE id IN (${unique.map(() => "?").join(",")})`)
+    .bind(...unique)
+    .all<MediaRow>();
+  return new Map(results.filter(isUsable).map((m) => [m.id, m]));
 }
