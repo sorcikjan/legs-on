@@ -23,6 +23,8 @@ jobs:
     steps:
       - name: Synchronizace dílů z RSS
         run: |
+          set -o pipefail
+          if [ -z "$ADMIN_TOKEN" ]; then echo "::error::Chybí secret ADMIN_TOKEN (Settings → Secrets and variables → Actions)"; exit 1; fi
           curl -fsS -X POST -H "Authorization: Bearer $ADMIN_TOKEN" "$SITE_URL/api/admin/sync" \
             | node -e 'const r=JSON.parse(require("fs").readFileSync(0));const e=r.episodes;console.log("nové:",e.inserted.length,"změněné:",e.updated.length);if(e.slugMismatches?.length){console.error("slugMismatches:",JSON.stringify(e.slugMismatches));process.exit(1)}'
 
