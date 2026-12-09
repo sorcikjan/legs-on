@@ -42,4 +42,9 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           LIMIT: ${{ inputs.limit || '10' }}
-        run: node scripts/summaries.mts
+        run: |
+          if [ -z "$OPENAI_API_KEY" ] || [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::notice::AI shrnutí přeskočena: chybí OPENAI_API_KEY nebo ANTHROPIC_API_KEY (dodají tvůrci, docs/OTEVRENE.md)."
+            exit 0
+          fi
+          node scripts/summaries.mts

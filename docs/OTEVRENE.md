@@ -26,4 +26,5 @@ Po zodpovězení přesunout odpověď do `ROZHODNUTI.md` a otázku smazat.
 ## Technika a provoz
 - [ ] **Fotky:** originály fotek k obálkám (teď výřezy z obálek s textem).
 - [ ] **Doména legson.cz:** vlastní ji tvůrci, teď na ní běží rozcestník na sociální sítě. U kterého registrátora je a kdy může Jan dostat přístup k DNS? Ten je potřeba dlouho před dnem D kvůli odesílání newsletteru (SPF/DKIM).
+- [ ] **Klíče pro AI shrnutí dílů:** založit účet u OpenAI (platform.openai.com, přepis ukázky) a Anthropic (console.anthropic.com, píše body), nahrát kredit (asi 40 a 15 USD, z toho jednorázově archiv asi 30 a 8 USD), nastavit měsíční limit, vytvořit API klíče a vložit je na GitHub jako `OPENAI_API_KEY` a `ANTHROPIC_API_KEY`. Do té doby denní úloha shrnutí přeskakuje, synchronizace dílů běží.
 - [ ] **Účty služeb:** platí karta tvůrců, provozuje Jan. Účty založit na společný e-mail podcastu, ne na Janův osobní (i Google Analytics). Který e-mail to bude?
